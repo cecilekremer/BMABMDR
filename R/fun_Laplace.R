@@ -5309,19 +5309,19 @@ full.laplace_MA_Cov = function(data, # the summary data
   if(prior.weights[6] > 0 & !is.na(best.sub.which[6])){
 
     if(best.sub.which[6] == 'a_sigma2'){
-      w = c(w, fun.w(select_QE4_N$a_sigma2, best.sub.loglik[6], minll.best, data_NCOV_asigma2$data$nlevels,
+      w = c(w, fun.w.QE4(select_QE4_N$a_sigma2, best.sub.loglik[6], minll.best, data_NCOV_asigma2$data$nlevels,
                      data_NCOV_asigma2, 'a_sigma2'))
 
     }else if(best.sub.which[6] == 'BMD_d'){
-      w = c(w, fun.w(select_QE4_N$BMD_d, best.sub.loglik[6], minll.best, data_NCOV_dBMD$data$nlevels,
+      w = c(w, fun.w.QE4(select_QE4_N$BMD_d, best.sub.loglik[6], minll.best, data_NCOV_dBMD$data$nlevels,
                      data_NCOV_dBMD, 'BMD_d'))
 
     }else if(best.sub.which[6] == 'all'){
-      w = c(w, fun.w(select_QE4_N$all, best.sub.loglik[6], minll.best, data_NCOV_all$data$nlevels,
+      w = c(w, fun.w.QE4(select_QE4_N$all, best.sub.loglik[6], minll.best, data_NCOV_all$data$nlevels,
                      data_NCOV_all, 'all'))
 
     }else if(best.sub.which[6] == 'none'){
-      w = c(w, fun.w(select_QE4_N$none, best.sub.loglik[6], minll.best, 1,
+      w = c(w, fun.w.QE4(select_QE4_N$none, best.sub.loglik[6], minll.best, 1,
                      data_N_noCOV, 'none'))
     }
   }else{
@@ -5485,19 +5485,19 @@ full.laplace_MA_Cov = function(data, # the summary data
   if(prior.weights[14] > 0 & !is.na(best.sub.which[14])){
 
     if(best.sub.which[14] == 'a_sigma2'){
-      w = c(w, fun.w(select_QE4_LN$a_sigma2, best.sub.loglik[14], minll.best, data_LNCOV_asigma2$data$nlevels,
+      w = c(w, fun.w.QE4(select_QE4_LN$a_sigma2, best.sub.loglik[14], minll.best, data_LNCOV_asigma2$data$nlevels,
                      data_LNCOV_asigma2, 'a_sigma2'))
 
     }else if(best.sub.which[14] == 'BMD_d'){
-      w = c(w, fun.w(select_QE4_LN$BMD_d, best.sub.loglik[14], minll.best, data_LNCOV_dBMD$data$nlevels,
+      w = c(w, fun.w.QE4(select_QE4_LN$BMD_d, best.sub.loglik[14], minll.best, data_LNCOV_dBMD$data$nlevels,
                      data_LNCOV_dBMD, 'BMD_d'))
 
     }else if(best.sub.which[14] == 'all'){
-      w = c(w, fun.w(select_QE4_LN$all, best.sub.loglik[14], minll.best, data_LNCOV_all$data$nlevels,
+      w = c(w, fun.w.QE4(select_QE4_LN$all, best.sub.loglik[14], minll.best, data_LNCOV_all$data$nlevels,
                      data_LNCOV_all, 'all'))
 
     }else if(best.sub.which[14] == 'none'){
-      w = c(w, fun.w(select_QE4_LN$none, best.sub.loglik[14], minll.best, 1,
+      w = c(w, fun.w.QE4(select_QE4_LN$none, best.sub.loglik[14], minll.best, 1,
                      data_LN_noCOV, 'none'))
     }
   }else{

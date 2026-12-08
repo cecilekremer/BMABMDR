@@ -2,6 +2,40 @@
 
 Whenever changes are expected to influence modeling results, this is explicitly mentioned here.
 
+## BMABMDR 0.2.5
+
+* Added bridge sampling functionality for covariate analysis
+
+**MAJOR BUG FIX**:
+
+* fixed the computation of the Laplace weights of the covariate submodels (fun.w(), fun.w.QE4(),
+  fun.wQ(), fun.wQ.QE4()): the prior density at the mode was computed as a sum over covariate
+  levels instead of the product of the prior densities of all parameters, and the prior on c was
+  counted once per covariate level. **This influences modeling results:** submodel weights,
+  selected submodels, model weights and model-averaged BMD/BMDL/BMDU from full.laplace_MA_Cov()
+  and full.laplace_MA_Q_Cov() can change. Analyses without covariate are not affected.
+
+* fixed use of the wrong priors for the Quadratic Exponential model in the covariate analysis:
+  in fun_cov_selectionQ() the QE4 submodel weights were overwritten by weights based on the
+  non-QE4 priors, and in full.laplace_MA_Cov() the final model weights of QE4_N and QE4_LN used
+  the non-QE4 priors. **This influences modeling results** for the QE4 models (and hence model
+  averaging) in the covariate analysis.
+
+* internal: the four fun.w functions now share one helper per data type and compute the prior
+  on the log scale.
+  
+## BMABMDR 0.2.4  
+
+* fixed issue in optimization check
+  
+## BMABMDR 0.2.3  
+
+* fixed syntax issue in optimizing for Laplace
+  
+## BMABMDR 0.2.2
+
+* fixed compilation issues
+
 ## BMABMDR 0.2.1
 
 * dose response test: changed output to give BF in favor of the NULL model
