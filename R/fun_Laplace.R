@@ -118,7 +118,7 @@ full.laplace_MA=function(data.N, data.LN,
 
     optE4_NI <- fun_optim(stanmodels$mE4, data, start, ndraws, 123, pvec)
 
-    if((ifelse(is.na(optE4_NI[[3]]),TRUE,(optE4_NI[[3]]!=0)) | length(optE4_NI)!=9)){
+    if(class(optE4_NI) != 'stanfitOptim'){
       prior.weights[1] <- 0
       warning('difficulties fitting the Exponential (Normal) model; prior weight was set to 0 and the model is not included in model averaging')
     }else{
@@ -202,7 +202,7 @@ full.laplace_MA=function(data.N, data.LN,
 
     optIE4_NI <- fun_optim(stanmodels$mIE4, data, start, ndraws, 123, pvec)
 
-    if((ifelse(is.na(optIE4_NI[[3]]),TRUE,(optIE4_NI[[3]]!=0)) | length(optIE4_NI)!=9)){
+    if(class(optIE4_NI) != 'stanfitOptim'){
       prior.weights[2] <- 0
       warning('difficulties fitting the Inverse Exponential (Normal) model; prior weight was set to 0 and the model is not included in model averaging')
     }else{
@@ -276,7 +276,7 @@ full.laplace_MA=function(data.N, data.LN,
 
     optH4_NI <- fun_optim(stanmodels$mH4, data, start, ndraws, 123, pvec)
 
-    if((ifelse(is.na(optH4_NI[[3]]),TRUE,(optH4_NI[[3]]!=0)) | length(optH4_NI)!=9)){
+    if(class(optH4_NI) != 'stanfitOptim'){
       prior.weights[3] <- 0
       warning('difficulties fitting the Hill (Normal) model; prior weight was set to 0 and the model is not included in model averaging')
     }else{
@@ -350,7 +350,7 @@ full.laplace_MA=function(data.N, data.LN,
 
     optLN4_NI <- fun_optim(stanmodels$mLN4, data, start, ndraws, 123, pvec)
 
-    if((ifelse(is.na(optLN4_NI[[3]]),TRUE,(optLN4_NI[[3]]!=0)) | length(optLN4_NI)!=9)){
+    if(class(optLN4_NI) != 'stanfitOptim'){
       prior.weights[4] <- 0
       warning('difficulties fitting the Lognormal (Normal) model; prior weight was set to 0 and the model is not included in model averaging')
     }else{
@@ -430,7 +430,7 @@ full.laplace_MA=function(data.N, data.LN,
 
     optG4_NI <- fun_optim(stanmodels$mG4, data, start, ndraws, 123, pvec)
 
-    if((ifelse(is.na(optG4_NI[[3]]),TRUE,(optG4_NI[[3]]!=0)) | length(optG4_NI)!=9)){
+    if(class(optG4_NI) != 'stanfitOptim'){
       prior.weights[5] <- 0
       warning('difficulties fitting the Gamma (Normal) model; prior weight was set to 0 and the model is not included in model averaging')
     }else{
@@ -502,7 +502,7 @@ full.laplace_MA=function(data.N, data.LN,
 
     optQE4_NI <- fun_optim(stanmodels$mQE4, data, startQ, ndraws, 123, pvec)
 
-    if((ifelse(is.na(optQE4_NI[[3]]),TRUE,(optQE4_NI[[3]]!=0)) | length(optQE4_NI)!=9)){
+    if(class(optQE4_NI) != 'stanfitOptim'){
       prior.weights[6] <- 0
       warning('difficulties fitting the Quadratic Exponential (Normal) model; prior weight was set to 0 and the model is not included in model averaging')
     }else{
@@ -574,7 +574,7 @@ full.laplace_MA=function(data.N, data.LN,
 
     optP4_NI <- fun_optim(stanmodels$mP4, data, start, ndraws, 123, pvec)
 
-    if((ifelse(is.na(optP4_NI[[3]]),TRUE,(optP4_NI[[3]]!=0)) | length(optP4_NI)!=9)){
+    if(class(optP4_NI) != 'stanfitOptim'){
       prior.weights[7] <- 0
       warning('difficulties fitting the Probit (Normal) model; prior weight was set to 0 and the model is not included in model averaging')
     }else{
@@ -646,7 +646,7 @@ full.laplace_MA=function(data.N, data.LN,
 
     optL4_NI <- fun_optim(stanmodels$mL4, data, start, ndraws, 123, pvec)
 
-    if((ifelse(is.na(optL4_NI[[3]]),TRUE,(optL4_NI[[3]]!=0)) | length(optL4_NI)!=9)){
+    if(class(optL4_NI) != 'stanfitOptim'){
       prior.weights[8] <- 0
       warning('difficulties fitting the Logit (Normal) model; prior weight was set to 0 and the model is not included in model averaging')
     }else{
@@ -728,7 +728,7 @@ full.laplace_MA=function(data.N, data.LN,
 
     optE4_LNI <- fun_optim(stanmodels$mE4, data, start, ndraws, 123, pvec)
 
-    if((ifelse(is.na(optE4_LNI[[3]]),TRUE,(optE4_LNI[[3]]!=0)) | length(optE4_LNI)!=9)){
+    if(class(optE4_LNI) != 'stanfitOptim'){
       prior.weights[9] <- 0
       warning('difficulties fitting the Exponential (Lognormal) model; prior weight was set to 0 and the model is not included in model averaging')
     }else{
@@ -813,7 +813,7 @@ full.laplace_MA=function(data.N, data.LN,
 
     optIE4_LNI <- fun_optim(stanmodels$mIE4, data, start, ndraws, 123, pvec)
 
-    if((ifelse(is.na(optIE4_LNI[[3]]),TRUE,(optIE4_LNI[[3]]!=0)) | length(optIE4_LNI)!=9)){
+    if(class(optIE4_LNI) != 'stanfitOptim'){
       prior.weights[10] <- 0
       warning('difficulties fitting the Inverse Exponential (Lognormal) model; prior weight was set to 0 and the model is not included in model averaging')
     }else{
@@ -887,7 +887,7 @@ full.laplace_MA=function(data.N, data.LN,
 
     optH4_LNI <- fun_optim(stanmodels$mH4, data, start, ndraws, 123, pvec)
 
-    if((ifelse(is.na(optH4_LNI[[3]]),TRUE,(optH4_LNI[[3]]!=0)) | length(optH4_LNI)!=9)){
+    if(class(optH4_LNI) != 'stanfitOptim'){
       prior.weights[11] <- 0
       warning('difficulties fitting the Hill (Lognormal) model; prior weight was set to 0 and the model is not included in model averaging')
     }else{
@@ -961,7 +961,7 @@ full.laplace_MA=function(data.N, data.LN,
 
     optLN4_LNI <- fun_optim(stanmodels$mLN4, data, start, ndraws, 123, pvec)
 
-    if((ifelse(is.na(optLN4_LNI[[3]]),TRUE,(optLN4_LNI[[3]]!=0)) | length(optLN4_LNI)!=9)){
+    if(class(optLN4_LNI) != 'stanfitOptim'){
       prior.weights[12] <- 0
       warning('difficulties fitting the Lognormal (Lognormal) model; prior weight was set to 0 and the model is not included in model averaging')
     }else{
@@ -1044,7 +1044,7 @@ full.laplace_MA=function(data.N, data.LN,
 
     optG4_LNI <- fun_optim(stanmodels$mG4, data, start, ndraws, 123, pvec)
 
-    if((ifelse(is.na(optG4_LNI[[3]]),TRUE,(optG4_LNI[[3]]!=0)) | length(optG4_LNI)!=9)){
+    if(class(optG4_LNI) != 'stanfitOptim'){
       prior.weights[13] <- 0
       warning('difficulties fitting the Gamma (Lognormal) model; prior weight was set to 0 and the model is not included in model averaging')
     }else{
@@ -1118,7 +1118,7 @@ full.laplace_MA=function(data.N, data.LN,
 
     optQE4_LNI <- fun_optim(stanmodels$mQE4, data, startQ, ndraws, 123, pvec)
 
-    if((ifelse(is.na(optQE4_LNI[[3]]),TRUE,(optQE4_LNI[[3]]!=0)) | length(optQE4_LNI)!=9)){
+    if(class(optQE4_LNI) != 'stanfitOptim'){
       prior.weights[14] <- 0
       warning('difficulties fitting the Quadratic Exponential (Lognormal) model; prior weight was set to 0 and the model is not included in model averaging')
     }else{
@@ -1192,7 +1192,7 @@ full.laplace_MA=function(data.N, data.LN,
 
     optP4_LNI <- fun_optim(stanmodels$mP4, data, start, ndraws, 123, pvec)
 
-    if((ifelse(is.na(optP4_LNI[[3]]),TRUE,(optP4_LNI[[3]]!=0)) | length(optP4_LNI)!=9)){
+    if(class(optP4_LNI) != 'stanfitOptim'){
       prior.weights[15] <- 0
       warning('difficulties fitting the Probit (Lognormal) model; prior weight was set to 0 and the model is not included in model averaging')
     }else{
@@ -1267,7 +1267,7 @@ full.laplace_MA=function(data.N, data.LN,
 
     optL4_LNI <- fun_optim(stanmodels$mL4, data, start, ndraws, 123, pvec)
 
-    if((ifelse(is.na(optL4_LNI[[3]]),TRUE,(optL4_LNI[[3]]!=0)) | length(optL4_LNI)!=9)){
+    if(class(optL4_LNI) != 'stanfitOptim'){
       prior.weights[16] <- 0
       warning('difficulties fitting the Logit (Lognormal) model; prior weight was set to 0 and the model is not included in model averaging')
     }else{
@@ -1620,8 +1620,8 @@ full.laplace_MA=function(data.N, data.LN,
 
     if(TRUE %in% (mabmd > data$maxD) && data$maxD > 1){
       mabmd = ifelse(mabmd > data$maxD, data$maxD, mabmd)
-      p.msg = 'The model averaged posterior distribution has been truncated at max(Dose)^2'
-      warnings('The model averaged posterior distribution has been truncated at max(Dose)^2')
+      p.msg = 'The model averaged posterior distribution has been truncated at max(Dose)^2 for plotting functionality. You can continue but check the BMDU estimate. Bridge sampling might perform better.'
+      warnings('The model averaged posterior distribution has been truncated at max(Dose)^2 for plotting functionality. You can continue but check the BMDU estimate. Bridge sampling might perform better.')
     }else{
       p.msg = ''
     }
@@ -1811,7 +1811,7 @@ full.laplace_MAc=function(data.N, data.LN,
 
     optE4_NI <- fun_optimC(stanmodels$mE4c, data, start, ndraws, 123, pvec)
 
-    if((ifelse(is.na(optE4_NI[[3]]),TRUE,(optE4_NI[[3]]!=0)) | length(optE4_NI)!=9)){
+    if(class(optE4_NI) != 'stanfitOptim'){
       prior.weights[1] <- 0
       warning('difficulties fitting the Exponential (Normal) model; prior weight was set to 0 and the model is not included in model averaging')
     }else{
@@ -1884,7 +1884,7 @@ full.laplace_MAc=function(data.N, data.LN,
 
     optIE4_NI <- fun_optimC(stanmodels$mIE4c, data, start, ndraws, 123, pvec)
 
-    if((ifelse(is.na(optIE4_NI[[3]]),TRUE,(optIE4_NI[[3]]!=0)) | length(optIE4_NI)!=9)){
+    if(class(optIE4_NI) != 'stanfitOptim'){
       prior.weights[2] <- 0
       warning('difficulties fitting the Inverse Exponential (Normal) model; prior weight was set to 0 and the model is not included in model averaging')
     }else{
@@ -1957,7 +1957,7 @@ full.laplace_MAc=function(data.N, data.LN,
 
     optH4_NI <- fun_optimC(stanmodels$mH4c, data, start, ndraws, 123, pvec)
 
-    if((ifelse(is.na(optH4_NI[[3]]),TRUE,(optH4_NI[[3]]!=0)) | length(optH4_NI)!=9)){
+    if(class(optH4_NI) != 'stanfitOptim'){
       prior.weights[3] <- 0
       warning('difficulties fitting the Hill (Normal) model; prior weight was set to 0 and the model is not included in model averaging')
     }else{
@@ -2030,7 +2030,7 @@ full.laplace_MAc=function(data.N, data.LN,
 
     optLN4_NI <- fun_optimC(stanmodels$mLN4c, data, start, ndraws, 123, pvec)
 
-    if((ifelse(is.na(optLN4_NI[[3]]),TRUE,(optLN4_NI[[3]]!=0)) | length(optLN4_NI)!=9)){
+    if(class(optLN4_NI) != 'stanfitOptim'){
       prior.weights[4] <- 0
       warning('difficulties fitting the Lognormal (Normal) model; prior weight was set to 0 and the model is not included in model averaging')
     }else{
@@ -2102,7 +2102,7 @@ full.laplace_MAc=function(data.N, data.LN,
 
     optG4_NI <- fun_optimC(stanmodels$mG4c, data, start, ndraws, 123, pvec)
 
-    if((ifelse(is.na(optG4_NI[[3]]),TRUE,(optG4_NI[[3]]!=0)) | length(optG4_NI)!=9)){
+    if(class(optG4_NI) != 'stanfitOptim'){
       prior.weights[5] <- 0
       warning('difficulties fitting the Gamma (Normal) model; prior weight was set to 0 and the model is not included in model averaging')
     }else{
@@ -2174,7 +2174,7 @@ full.laplace_MAc=function(data.N, data.LN,
 
     optQE4_NI <- fun_optimC(stanmodels$mQE4c, data, startQ, ndraws, 123, pvec)
 
-    if((ifelse(is.na(optQE4_NI[[3]]),TRUE,(optQE4_NI[[3]]!=0)) | length(optQE4_NI)!=9)){
+    if(class(optQE4_NI) != 'stanfitOptim'){
       prior.weights[6] <- 0
       warning('difficulties fitting the Quadratic Exponential (Normal) model; prior weight was set to 0 and the model is not included in model averaging')
     }else{
@@ -2246,7 +2246,7 @@ full.laplace_MAc=function(data.N, data.LN,
 
     optP4_NI <- fun_optimC(stanmodels$mP4c, data, start, ndraws, 123, pvec)
 
-    if((ifelse(is.na(optP4_NI[[3]]),TRUE,(optP4_NI[[3]]!=0)) | length(optP4_NI)!=9)){
+    if(class(optP4_NI) != 'stanfitOptim'){
       prior.weights[7] <- 0
       warning('difficulties fitting the Probit (Normal) model; prior weight was set to 0 and the model is not included in model averaging')
     }else{
@@ -2317,7 +2317,7 @@ full.laplace_MAc=function(data.N, data.LN,
 
     optL4_NI <- fun_optimC(stanmodels$mL4c, data, start, ndraws, 123, pvec)
 
-    if((ifelse(is.na(optL4_NI[[3]]),TRUE,(optL4_NI[[3]]!=0)) | length(optL4_NI)!=9)){
+    if(class(optL4_NI) != 'stanfitOptim'){
       prior.weights[8] <- 0
       warning('difficulties fitting the Logit (Normal) model; prior weight was set to 0 and the model is not included in model averaging')
     }else{
@@ -2398,7 +2398,7 @@ full.laplace_MAc=function(data.N, data.LN,
 
     optE4_LNI <- fun_optimC(stanmodels$mE4c, data, start, ndraws, 123, pvec)
 
-    if((ifelse(is.na(optE4_LNI[[3]]),TRUE,(optE4_LNI[[3]]!=0)) | length(optE4_LNI)!=9)){
+    if(class(optE4_LNI) != 'stanfitOptim'){
       prior.weights[9] <- 0
       warning('difficulties fitting the Exponential (Lognormal) model; prior weight was set to 0 and the model is not included in model averaging')
     }else{
@@ -2473,7 +2473,7 @@ full.laplace_MAc=function(data.N, data.LN,
 
     optIE4_LNI <- fun_optimC(stanmodels$mIE4c, data, start, ndraws, 123, pvec)
 
-    if((ifelse(is.na(optIE4_LNI[[3]]),TRUE,(optIE4_LNI[[3]]!=0)) | length(optIE4_LNI)!=9)){
+    if(class(optIE4_LNI) != 'stanfitOptim'){
       prior.weights[10] <- 0
       warning('difficulties fitting the Inverse Exponential (Lognormal) model; prior weight was set to 0 and the model is not included in model averaging')
     }else{
@@ -2547,7 +2547,7 @@ full.laplace_MAc=function(data.N, data.LN,
 
     optH4_LNI <- fun_optimC(stanmodels$mH4c, data, start, ndraws, 123, pvec)
 
-    if((ifelse(is.na(optH4_LNI[[3]]),TRUE,(optH4_LNI[[3]]!=0)) | length(optH4_LNI)!=9)){
+    if(class(optH4_LNI) != 'stanfitOptim'){
       prior.weights[11] <- 0
       warning('difficulties fitting the Hill (Lognormal) model; prior weight was set to 0 and the model is not included in model averaging')
     }else{
@@ -2621,7 +2621,7 @@ full.laplace_MAc=function(data.N, data.LN,
 
     optLN4_LNI <- fun_optimC(stanmodels$mLN4c, data, start, ndraws, 123, pvec)
 
-    if((ifelse(is.na(optLN4_LNI[[3]]),TRUE,(optLN4_LNI[[3]]!=0)) | length(optLN4_LNI)!=9)){
+    if(class(optLN4_LNI) != 'stanfitOptim'){
       prior.weights[12] <- 0
       warning('difficulties fitting the Lognormal (Lognormal) model; prior weight was set to 0 and the model is not included in model averaging')
     }else{
@@ -2696,7 +2696,7 @@ full.laplace_MAc=function(data.N, data.LN,
 
     optG4_LNI <- fun_optimC(stanmodels$mG4c, data, start, ndraws, 123, pvec)
 
-    if((ifelse(is.na(optG4_LNI[[3]]),TRUE,(optG4_LNI[[3]]!=0)) | length(optG4_LNI)!=9)){
+    if(class(optG4_LNI) != 'stanfitOptim'){
       prior.weights[13] <- 0
       warning('difficulties fitting the Gamma (Lognormal) model; prior weight was set to 0 and the model is not included in model averaging')
     }else{
@@ -2770,7 +2770,7 @@ full.laplace_MAc=function(data.N, data.LN,
 
     optQE4_LNI <- fun_optimC(stanmodels$mQE4c, data, startQ, ndraws, 123, pvec)
 
-    if((ifelse(is.na(optQE4_LNI[[3]]),TRUE,(optQE4_LNI[[3]]!=0)) | length(optQE4_LNI)!=9)){
+    if(class(optQE4_LNI) != 'stanfitOptim'){
       prior.weights[14] <- 0
       warning('difficulties fitting the Quadratic Exponential (Lognormal) model; prior weight was set to 0 and the model is not included in model averaging')
     }else{
@@ -2844,7 +2844,7 @@ full.laplace_MAc=function(data.N, data.LN,
 
     optP4_LNI <- fun_optimC(stanmodels$mP4c, data, start, ndraws, 123, pvec)
 
-    if((ifelse(is.na(optP4_LNI[[3]]),TRUE,(optP4_LNI[[3]]!=0)) | length(optP4_LNI)!=9)){
+    if(class(optP4_LNI) != 'stanfitOptim'){
       prior.weights[15] <- 0
       warning('difficulties fitting the Probit (Lognormal) model; prior weight was set to 0 and the model is not included in model averaging')
     }else{
@@ -2919,7 +2919,7 @@ full.laplace_MAc=function(data.N, data.LN,
 
     optL4_LNI <- fun_optimC(stanmodels$mL4c, data, start, ndraws, 123, pvec)
 
-    if((ifelse(is.na(optL4_LNI[[3]]),TRUE,(optL4_LNI[[3]]!=0)) | length(optL4_LNI)!=9)){
+    if(class(optL4_LNI) != 'stanfitOptim'){
       prior.weights[16] <- 0
       warning('difficulties fitting the Logit (Lognormal) model; prior weight was set to 0 and the model is not included in model averaging')
     }else{
@@ -3220,8 +3220,8 @@ full.laplace_MAc=function(data.N, data.LN,
 
     if(TRUE %in% (mabmd > data$maxD)  && data$maxD > 1){
       mabmd = ifelse(mabmd > data$maxD, data$maxD, mabmd)
-      p.msg = 'The model averaged posterior distribution has been truncated at max(Dose)^2'
-      warnings('The model averaged posterior distribution has been truncated at max(Dose)^2')
+      p.msg = 'The model averaged posterior distribution has been truncated at max(Dose)^2. You can continue but check the BMDU estimate. Bridge sampling might perform better.'
+      warnings('The model averaged posterior distribution has been truncated at max(Dose)^2. You can continue but check the BMDU estimate. Bridge sampling might perform better.')
     }else{
       p.msg = ''
     }
@@ -3400,7 +3400,7 @@ full.laplaceQ_MA=function(data.Q, prior.weights = rep(1, 8),
     # print(1)
     optE4_Q <- fun_optimQ(stanmodels$mE4_Q, data, start, ndraws, seed, pvec)
 
-    if((ifelse(is.na(optE4_Q[[3]]),TRUE,(optE4_Q[[3]]!=0)) | length(optE4_Q)!=9)){
+    if(class(optE4_Q) != 'stanfitOptim'){
       prior.weights[1] <- 0
       warning('difficulties fitting the Exponential model; prior weight was set to 0 and the model is not included in model averaging')
     }else{
@@ -3491,7 +3491,7 @@ full.laplaceQ_MA=function(data.Q, prior.weights = rep(1, 8),
     # print(2)
     optIE4_Q <- fun_optimQ(stanmodels$mIE4_Q, data, start, ndraws, 123, pvec)
 
-    if((ifelse(is.na(optIE4_Q[[3]]),TRUE,(optIE4_Q[[3]]!=0)) | length(optIE4_Q)!=9)){
+    if(class(optIE4_Q) != 'stanfitOptim'){
       prior.weights[2] <- 0
       warning('difficulties fitting the Inverse Exponential model; prior weight was set to 0 and the model is not included in model averaging')
     }else{
@@ -3582,7 +3582,7 @@ full.laplaceQ_MA=function(data.Q, prior.weights = rep(1, 8),
 
     optH4_Q <- fun_optimQ(stanmodels$mH4_Q, data, start, ndraws, 123, pvec)
 
-    if((ifelse(is.na(optH4_Q[[3]]),TRUE,(optH4_Q[[3]]!=0)) | length(optH4_Q)!=9)){
+    if(class(optH4_Q) != 'stanfitOptim'){
       prior.weights[3] <- 0
       warning('difficulties fitting the Hill model; prior weight was set to 0 and the model is not included in model averaging')
     }else{
@@ -3672,7 +3672,7 @@ full.laplaceQ_MA=function(data.Q, prior.weights = rep(1, 8),
     # print(4)
     optLN4_Q <- fun_optimQ(stanmodels$mLN4_Q, data, start, ndraws, 123, pvec)
 
-    if((ifelse(is.na(optLN4_Q[[3]]),TRUE,(optLN4_Q[[3]]!=0)) | length(optLN4_Q)!=9)){
+    if(class(optLN4_Q) != 'stanfitOptim'){
       prior.weights[4] <- 0
       warning('difficulties fitting the Lognormal model; prior weight was set to 0 and the model is not included in model averaging')
     }else{
@@ -3763,7 +3763,7 @@ full.laplaceQ_MA=function(data.Q, prior.weights = rep(1, 8),
     # data$init_b <- qgamma(data$q, rate=1.0, shape=optE4_Q$par[6])/optE4_Q$par[2]
 
     optG4_Q <- fun_optimQ(stanmodels$mG4_Q, data, start, ndraws, 123, pvec)
-    if((ifelse(is.na(optG4_Q[[3]]),TRUE,(optG4_Q[[3]]!=0)) | length(optG4_Q)!=9)){
+    if(class(optG4_Q) != 'stanfitOptim'){
       prior.weights[5] <- 0
       warning('difficulties fitting the Gamma model; prior weight was set to 0 and the model is not included in model averaging')
     }else{
@@ -3851,7 +3851,7 @@ full.laplaceQ_MA=function(data.Q, prior.weights = rep(1, 8),
     # print(6)
     optQE4_Q = fun_optimQ(stanmodels$mQE4_Q, data, startQ, ndraws, 123, pvec)
 
-    if((ifelse(is.na(optQE4_Q[[3]]),TRUE,(optQE4_Q[[3]]!=0)) | length(optQE4_Q)!=9)){
+    if(class(optQE4_Q) != 'stanfitOptim'){
       prior.weights[6] <- 0
       warning('difficulties fitting the Quadratic Exponential model; prior weight was set to 0 and the model is not included in model averaging')
     }else{
@@ -3939,7 +3939,7 @@ full.laplaceQ_MA=function(data.Q, prior.weights = rep(1, 8),
     # print(7)
     optP4_Q = fun_optimQ(stanmodels$mP4_Q, data, start, ndraws, 123, pvec)
 
-    if((ifelse(is.na(optP4_Q[[3]]),TRUE,(optP4_Q[[3]]!=0)) | length(optP4_Q)!=9)){
+    if(class(optP4_Q) != 'stanfitOptim'){
       prior.weights[7] <- 0
       warning('difficulties fitting the Probit model; prior weight was set to 0 and the model is not included in model averaging')
     }else{
@@ -4027,7 +4027,7 @@ full.laplaceQ_MA=function(data.Q, prior.weights = rep(1, 8),
     # print(8)
     optL4_Q = fun_optimQ(stanmodels$mL4_Q, data, start, ndraws, 123, pvec)
 
-    if((ifelse(is.na(optL4_Q[[3]]),TRUE,(optL4_Q[[3]]!=0)) | length(optL4_Q)!=9)){
+    if(class(optL4_Q) != 'stanfitOptim'){
       prior.weights[8] <- 0
       warning('difficulties fitting the Logit model; prior weight was set to 0 and the model is not included in model averaging')
     }else{
@@ -4317,8 +4317,8 @@ full.laplaceQ_MA=function(data.Q, prior.weights = rep(1, 8),
 
   if(TRUE %in% (mabmd > data$maxD) && data$maxD > 1){
     mabmd = ifelse(mabmd > data$maxD, data$maxD, mabmd)
-    p.msg = 'The model averaged posterior distribution has been truncated at max(Dose)^2'
-    warnings('The model averaged posterior distribution has been truncated at max(Dose)^2')
+    p.msg = 'The model averaged posterior distribution has been truncated at max(Dose)^2. You can continue but check the BMDU estimate. Bridge sampling might perform better.'
+    warnings('The model averaged posterior distribution has been truncated at max(Dose)^2. You can continue but check the BMDU estimate. Bridge sampling might perform better.')
   }else{
     p.msg = ''
   }
@@ -4509,7 +4509,7 @@ full.laplace_MA_Cov = function(data, # the summary data
                                maxy = NULL,
                                prior.BMD = NULL, # possible expert info on background and max response
                                shape.a = 4, shape.c = 4, shape.BMD = 0.0001, # shape for the PERT distribution,
-                               prior.d = 'N11',
+                               prior.d = 'N11', d.mean = NULL, d.std = NULL, d.trunc = NULL,
                                extended = TRUE, extended.value = 3,
                                prior.weights = rep(1,16),
                                ndraws=30000,seed=123,
@@ -4530,7 +4530,7 @@ full.laplace_MA_Cov = function(data, # the summary data
     q = q,
     bkg = bkg, maxy = maxy, prior.BMD = prior.BMD,
     shape.a = shape.a, shape.c = shape.c, shape.BMD = shape.BMD,
-    prior.d = prior.d,
+    prior.d = prior.d, d.mean = d.mean, d.std = d.std, d.trunc = d.trunc,
     extended = extended,
     extended.value = extended.value,
     covariate = 'all'
@@ -4543,7 +4543,7 @@ full.laplace_MA_Cov = function(data, # the summary data
                               q = q,
                               bkg = bkg, maxy = maxy, prior.BMD = prior.BMD,
                               shape.a = shape.a, shape.c = shape.c, shape.BMD = shape.BMD,
-                              prior.d = prior.d,
+                              prior.d = prior.d, d.mean = d.mean, d.std = d.std, d.trunc = d.trunc,
                               extended = extended)
 
   if(!(all(prior.weights[1:8] == 0))){
@@ -4556,7 +4556,7 @@ full.laplace_MA_Cov = function(data, # the summary data
       q = q,
       bkg = bkg, maxy = maxy, prior.BMD = prior.BMD,
       shape.a = shape.a, shape.c = shape.c, shape.BMD = shape.BMD,
-      prior.d = prior.d,
+      prior.d = prior.d, d.mean = d.mean, d.std = d.std, d.trunc = d.trunc,
       extended = extended,
       extended.value = extended.value,
       covariate = 'a_sigma2'
@@ -4570,7 +4570,7 @@ full.laplace_MA_Cov = function(data, # the summary data
       q = q,
       bkg = bkg, maxy = maxy, prior.BMD = prior.BMD,
       shape.a = shape.a, shape.c = shape.c, shape.BMD = shape.BMD,
-      prior.d = prior.d,
+      prior.d = prior.d, d.mean = d.mean, d.std = d.std, d.trunc = d.trunc,
       extended = extended,
       extended.value = extended.value,
       covariate = 'BMD_d'
@@ -4587,7 +4587,7 @@ full.laplace_MA_Cov = function(data, # the summary data
       q = q,
       bkg = bkg, maxy = maxy, prior.BMD = prior.BMD,
       shape.a = shape.a, shape.c = shape.c, shape.BMD = shape.BMD,
-      prior.d = prior.d,
+      prior.d = prior.d, d.mean = d.mean, d.std = d.std, d.trunc = d.trunc,
       extended = extended,
       extended.value = extended.value,
       covariate = 'all'
@@ -4601,7 +4601,7 @@ full.laplace_MA_Cov = function(data, # the summary data
       q = q,
       bkg = bkg, maxy = maxy, prior.BMD = prior.BMD,
       shape.a = shape.a, shape.c = shape.c, shape.BMD = shape.BMD,
-      prior.d = prior.d,
+      prior.d = prior.d, d.mean = d.mean, d.std = d.std, d.trunc = d.trunc,
       extended = extended,
       extended.value = extended.value,
       covariate = 'a_sigma2'
@@ -4615,7 +4615,7 @@ full.laplace_MA_Cov = function(data, # the summary data
       q = q,
       bkg = bkg, maxy = maxy, prior.BMD = prior.BMD,
       shape.a = shape.a, shape.c = shape.c, shape.BMD = shape.BMD,
-      prior.d = prior.d,
+      prior.d = prior.d, d.mean = d.mean, d.std = d.std, d.trunc = d.trunc,
       extended = extended,
       extended.value = extended.value,
       covariate = 'BMD_d'
@@ -4628,7 +4628,7 @@ full.laplace_MA_Cov = function(data, # the summary data
                                   q = q,
                                   bkg = bkg, maxy = maxy, prior.BMD = prior.BMD,
                                   shape.a = shape.a, shape.c = shape.c, shape.BMD = shape.BMD,
-                                  prior.d = prior.d,
+                                  prior.d = prior.d, d.mean = d.mean, d.std = d.std, d.trunc = d.trunc,
                                   extended = extended,
                                   extended.value = extended.value)
   }
@@ -5309,19 +5309,19 @@ full.laplace_MA_Cov = function(data, # the summary data
   if(prior.weights[6] > 0 & !is.na(best.sub.which[6])){
 
     if(best.sub.which[6] == 'a_sigma2'){
-      w = c(w, fun.w(select_QE4_N$a_sigma2, best.sub.loglik[6], minll.best, data_NCOV_asigma2$data$nlevels,
+      w = c(w, fun.w.QE4(select_QE4_N$a_sigma2, best.sub.loglik[6], minll.best, data_NCOV_asigma2$data$nlevels,
                      data_NCOV_asigma2, 'a_sigma2'))
 
     }else if(best.sub.which[6] == 'BMD_d'){
-      w = c(w, fun.w(select_QE4_N$BMD_d, best.sub.loglik[6], minll.best, data_NCOV_dBMD$data$nlevels,
+      w = c(w, fun.w.QE4(select_QE4_N$BMD_d, best.sub.loglik[6], minll.best, data_NCOV_dBMD$data$nlevels,
                      data_NCOV_dBMD, 'BMD_d'))
 
     }else if(best.sub.which[6] == 'all'){
-      w = c(w, fun.w(select_QE4_N$all, best.sub.loglik[6], minll.best, data_NCOV_all$data$nlevels,
+      w = c(w, fun.w.QE4(select_QE4_N$all, best.sub.loglik[6], minll.best, data_NCOV_all$data$nlevels,
                      data_NCOV_all, 'all'))
 
     }else if(best.sub.which[6] == 'none'){
-      w = c(w, fun.w(select_QE4_N$none, best.sub.loglik[6], minll.best, 1,
+      w = c(w, fun.w.QE4(select_QE4_N$none, best.sub.loglik[6], minll.best, 1,
                      data_N_noCOV, 'none'))
     }
   }else{
@@ -5485,19 +5485,19 @@ full.laplace_MA_Cov = function(data, # the summary data
   if(prior.weights[14] > 0 & !is.na(best.sub.which[14])){
 
     if(best.sub.which[14] == 'a_sigma2'){
-      w = c(w, fun.w(select_QE4_LN$a_sigma2, best.sub.loglik[14], minll.best, data_LNCOV_asigma2$data$nlevels,
+      w = c(w, fun.w.QE4(select_QE4_LN$a_sigma2, best.sub.loglik[14], minll.best, data_LNCOV_asigma2$data$nlevels,
                      data_LNCOV_asigma2, 'a_sigma2'))
 
     }else if(best.sub.which[14] == 'BMD_d'){
-      w = c(w, fun.w(select_QE4_LN$BMD_d, best.sub.loglik[14], minll.best, data_LNCOV_dBMD$data$nlevels,
+      w = c(w, fun.w.QE4(select_QE4_LN$BMD_d, best.sub.loglik[14], minll.best, data_LNCOV_dBMD$data$nlevels,
                      data_LNCOV_dBMD, 'BMD_d'))
 
     }else if(best.sub.which[14] == 'all'){
-      w = c(w, fun.w(select_QE4_LN$all, best.sub.loglik[14], minll.best, data_LNCOV_all$data$nlevels,
+      w = c(w, fun.w.QE4(select_QE4_LN$all, best.sub.loglik[14], minll.best, data_LNCOV_all$data$nlevels,
                      data_LNCOV_all, 'all'))
 
     }else if(best.sub.which[14] == 'none'){
-      w = c(w, fun.w(select_QE4_LN$none, best.sub.loglik[14], minll.best, 1,
+      w = c(w, fun.w.QE4(select_QE4_LN$none, best.sub.loglik[14], minll.best, 1,
                      data_LN_noCOV, 'none'))
     }
   }else{
@@ -6058,7 +6058,7 @@ full.laplace_MA_Cov = function(data, # the summary data
 full.laplace_MA_Q_Cov = function(data, # the summary data
                                  sumstats = TRUE,
                                  q = 0.1,
-                                 prior.d = 'N11',
+                                 prior.d = 'N11', d.mean = NULL, d.std = NULL, d.trunc = NULL,
                                  extended = TRUE, extended.value = 3,
                                  prior.weights = rep(1,8),
                                  ndraws=30000,seed=123,
@@ -6071,7 +6071,7 @@ full.laplace_MA_Q_Cov = function(data, # the summary data
     data = data,
     sumstats = sumstats,
     q = q,
-    prior.d = prior.d,
+    prior.d = prior.d, d.mean = d.mean, d.std = d.std, d.trunc = d.trunc,
     extended = extended,
     extended.value = extended.value,
     covariate = 'all'
@@ -6081,7 +6081,7 @@ full.laplace_MA_Q_Cov = function(data, # the summary data
     data = data,
     sumstats = sumstats,
     q = q,
-    prior.d = prior.d,
+    prior.d = prior.d, d.mean = d.mean, d.std = d.std, d.trunc = d.trunc,
     extended = extended,
     extended.value = extended.value,
     covariate = 'background'
@@ -6091,7 +6091,7 @@ full.laplace_MA_Q_Cov = function(data, # the summary data
     data = data,
     sumstats = sumstats,
     q = q,
-    prior.d = prior.d,
+    prior.d = prior.d, d.mean = d.mean, d.std = d.std, d.trunc = d.trunc,
     extended = extended,
     extended.value = extended.value,
     covariate = 'BMD_d'
@@ -6103,7 +6103,7 @@ full.laplace_MA_Q_Cov = function(data, # the summary data
     q = q,
     extended = extended,
     extended.value = extended.value,
-    prior.d = prior.d
+    prior.d = prior.d, d.mean = d.mean, d.std = d.std, d.trunc = d.trunc,
   )
 
   #########################################

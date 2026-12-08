@@ -2,6 +2,78 @@
 
 Whenever changes are expected to influence modeling results, this is explicitly mentioned here.
 
+## BMABMDR 0.2.5
+
+* Added bridge sampling functionality for covariate analysis
+
+**MAJOR BUG FIX**:
+
+* fixed the computation of the Laplace weights of the covariate submodels (fun.w(), fun.w.QE4(),
+  fun.wQ(), fun.wQ.QE4()): the prior density at the mode was computed as a sum over covariate
+  levels instead of the product of the prior densities of all parameters, and the prior on c was
+  counted once per covariate level. **This influences modeling results:** submodel weights,
+  selected submodels, model weights and model-averaged BMD/BMDL/BMDU from full.laplace_MA_Cov()
+  and full.laplace_MA_Q_Cov() can change. Analyses without covariate are not affected.
+
+* fixed use of the wrong priors for the Quadratic Exponential model in the covariate analysis:
+  in fun_cov_selectionQ() the QE4 submodel weights were overwritten by weights based on the
+  non-QE4 priors, and in full.laplace_MA_Cov() the final model weights of QE4_N and QE4_LN used
+  the non-QE4 priors. **This influences modeling results** for the QE4 models (and hence model
+  averaging) in the covariate analysis.
+
+* internal: the four fun.w functions now share one helper per data type and compute the prior
+  on the log scale.
+  
+## BMABMDR 0.2.4  
+
+* fixed issue in optimization check
+  
+## BMABMDR 0.2.3  
+
+* fixed syntax issue in optimizing for Laplace
+  
+## BMABMDR 0.2.2
+
+* fixed compilation issues
+
+## BMABMDR 0.2.1
+
+* dose response test: changed output to give BF in favor of the NULL model
+
+## BMABMDR 0.2.0
+
+**MAJOR BUG FIX**: 
+
+* fixed bug in the lognormal Stan models: the Jacobian term was computed on the
+  shifted log-scale data, which made the log marginal likelihoods of all lognormal
+  models too low when at least one geometric mean is < 1. **This influences modeling
+  results:** model weights and model-averaged BMD/BMDL/BMDU from sampling_MA()
+  (incl. clustered and covariate versions) were biased towards the normal models
+  for such data. Laplace results and fits of individual models are not affected.
+
+* fixed missing Jacobian term for the control group in the lognormal model
+  LN4 with covariates (BMD & d on covariate), which affects its model weight
+
+## BMABMDR 0.1.21
+
+* added column with weights of converged models to summary.BMADR() output
+
+* fixed plotting to include only converged models in weights plot (if requested)
+
+* added more informative warning messages
+
+* added option for custom prior on d for covariate analysis
+
+* fixed plot of model fits showing incorrect x-axis (dose levels)
+
+* fixed installation issue (updated Stan syntax) - rstan version should now be at least 2.26.x !!
+
+* included user-specific plot axis labels
+
+* fixed issue with continuous clustered data when no between-litter variation is present
+
+* changed cutoff for bayes factor in dose-response test 
+
 ## BMABMDR 0.1.20
 
 * corrected plotting functions to display BMD posterior always above 0
