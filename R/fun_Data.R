@@ -1164,28 +1164,10 @@ PREP_DATA_N_C <- function(data, # a dataframe with input data, order of columns 
                         priorg=4, data_type=data_type
   )
 
-  optSM = try(rstan::optimizing(stanmodels$mSMc, data = data.modstanSM,
+  optSM = rstan::optimizing(stanmodels$mSMc, data = data.modstanSM,
                             seed=as.integer(123), draws = 30000,
-                            init = svSM, hessian=TRUE))
-  if(class(optSM) == 'try-error'){
-    initf2 <- function(chain_id = 1) {
-      list(par=svSM$par[1:(N+2)] + rnorm(N+2, sd = 0.001*abs(svSM$par[1:(N+2)])) ,alpha = chain_id)
-    }
-    init_ll <- lapply(1:3, function(id) initf2(chain_id = id))
-    optSM <- try(rstan::sampling(stanmodels$mSMc,data = data.modstanSM,init=init_ll,iter = nriter,chains = nrch,warmup=wu,seed=sd,
-                             control = list(adapt_delta = delta,max_treedepth =treedepth),
-                             show_messages = F, refresh = 0))
-    if(class(optSM) != 'try-error'){
-      means.SM = apply((as.matrix(optSM))[,paste0('mu[', 1:N, ']')], 2, median)
-    }
-
-  }else{
-    if(dim(optSM$theta_tilde)[1] > 1){
-      means.SM = apply(optSM$theta_tilde[, paste0('mu[', 1:N, ']')], 2, median)
-    }else{
-      means.SM = optSM$theta_tilde[, paste0('mu[', 1:N, ']')]
-    }
-  }
+                            init = svSM, hessian=TRUE)
+  means.SM = apply(optSM$theta_tilde[, paste0('mu[', 1:N, ']')], 2, median)
 
   means.all$pred = means.SM
 
@@ -1619,11 +1601,7 @@ PREP_DATA_LN_C <- function(data, # a dataframe with input data, order of columns
   optSM = rstan::optimizing(stanmodels$mSMc, data = data.modstanSM,
                             seed=as.integer(123), draws = 30000,
                             init = svSM, hessian=TRUE)
-  if(dim(optSM$theta_tilde)[1] > 1){
-    means.SM = apply(optSM$theta_tilde[, paste0('mu[', 1:N, ']')], 2, median)
-  }else{
-    means.SM = optSM$theta_tilde[, paste0('mu[', 1:N, ']')]
-  }
+  means.SM = apply(optSM$theta_tilde[, paste0('mu[', 1:N, ']')], 2, median)
 
   means.all$pred = means.SM
 
@@ -1789,10 +1767,6 @@ PREP_DATA_QA <- function(data, # a dataframe with input data, order of columns s
   #     stop("Some litters contain no or only one observation(s). These rows need to be removed from the data.")
   #   }
   # }
-
-  if((y.a[N]/n.a[N]) < (y.a[1]/n.a[1])) stop(
-    "In case of quantal data, adverse outcomes are modelled and data should be in increasing format (increasing probability of adverse event with increasing dose)."
-  )
 
 
   datf = data.frame(yy = y.a, n.a = n.a, xx = dose.a)

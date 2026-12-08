@@ -17,8 +17,7 @@ sampling_MA(
   delta = 0.8,
   treedepth = 10,
   seed = 123,
-  pvec = c(0.05, 0.5, 0.95),
-  testallmodels = FALSE
+  pvec = c(0.05, 0.5, 0.95)
 )
 
 sampling_MAc(
@@ -32,8 +31,7 @@ sampling_MAc(
   delta = 0.8,
   treedepth = 10,
   seed = 123,
-  pvec = c(0.05, 0.5, 0.95),
-  testallmodels = FALSE
+  pvec = c(0.05, 0.5, 0.95)
 )
 
 samplingQ_MA(
@@ -46,8 +44,7 @@ samplingQ_MA(
   delta = 0.8,
   treedepth = 10,
   seed = 123,
-  pvec = c(0.05, 0.5, 0.95),
-  testallmodels = FALSE
+  pvec = c(0.025, 0.5, 0.975)
 )
 }
 \arguments{
@@ -72,8 +69,6 @@ samplingQ_MA(
 \item{seed}{random seed, default 123}
 
 \item{pvec}{vector specifying the three BMD quantiles of interest (default 90\% CrI)}
-
-\item{testallmodels}{logical specifying whether all model fits should be compared to a saturated model (default FALSE)}
 
 \item{data.Q}{the input data as returned by function PREP_DATA_Q}
 }

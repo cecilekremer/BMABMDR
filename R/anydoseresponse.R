@@ -131,21 +131,14 @@ anydoseresponseN=function(dose.a,mean.a,sd.a,n.a){
   # print(pb)
   bf = bridgesampling::bf(bridge_SM, bridge_H0)
 
-  # if(bf$bf >= 10){
-  #   mess = paste0("Preliminary analysis found evidence of a substantial dose-response effect (Bayes factor : ", bf$bf, " in favor of the saturated model).")
-  # } else{
-  #   mess = paste0("Preliminary analysis found limited evidence of a substantial dose-response effect (Bayes factor : ", bf$bf, " in favor of the saturated model). BMD analysis may proceed, but expert review is recommended if estimates appear unstable or implausible.")
-  # }
-
-  # 1/bf = BF in favor of NULL model
-
-  if(1/(bf$bf) <= 10){
-    mess = paste0("Preliminary analysis found insufficient evidence of no dose effect (Bayes factor : ", round(1/(bf$bf), 3), " in favor of the NULL (no dose effect) model).")
+  # if (bf$bf<10){
+  if(bf$bf >= 10){
+    mess = "there is sufficient evidence that there is a substantial dose-effect"#; therefore models are fitted and the BMDL is calculated"
   } else{
-    mess = paste0("Preliminary analysis found strong evidence of no dose effect (Bayes factor : ", round(1/(bf$bf), 3), " in favor of the NULL (no dose effect) model). BMD analysis may proceed, but expert review is recommended if estimates appear unstable or implausible.")
+    mess = "attention: there is insufficient evidence that there is a substantial dose-effect"
   }
 
-  return(list(bf = 1/bf$bf, bf.message = mess))
+  return(list(bf = bf, bf.message = mess))
 
 }
 #' @rdname anydoseresponseN
@@ -276,20 +269,14 @@ anydoseresponseLN=function(dose.a,mean.a,sd.a,n.a){
   # print(pb)
   bf = bridgesampling::bf(bridge_SM, bridge_H0)
 
-  # if(bf$bf >= 10){
-  #   mess = paste0("Preliminary analysis found evidence of a substantial dose-response effect (Bayes factor : ", bf$bf, " in favor of the saturated model).")
-  # } else{
-  #   mess = paste0("Preliminary analysis found limited evidence of a substantial dose-response effect (Bayes factor : ", bf$bf, " in favor of the saturated model). BMD analysis may proceed, but expert review is recommended if estimates appear unstable or implausible.")
-  # }
-
-  if(1/(bf$bf) <= 10){
-    mess = paste0("Preliminary analysis found insufficient evidence of no dose effect (Bayes factor : ", round(1/(bf$bf), 3), " in favor of the NULL (no dose effect) model).")
+  # if (bf$bf<10){
+  if(bf$bf >= 10){
+    mess = "there is sufficient evidence that there is a substantial dose-effect"#; therefore models are fitted and the BMDL is calculated"
   } else{
-    mess = paste0("Preliminary analysis found strong evidence of no dose effect (Bayes factor : ", round(1/(bf$bf), 3), " in favor of the NULL (no dose effect) model). BMD analysis may proceed, but expert review is recommended if estimates appear unstable or implausible.")
+    mess = "attention: there is insufficient evidence that there is a substantial dose-effect"
   }
 
-
-  return(list(bf = 1/bf$bf, bf.message = mess))
+  return(list(bf = bf, bf.message = mess))
 
 }
 #' @rdname anydoseresponseN
@@ -438,13 +425,9 @@ anydoseresponseC=function(data, use.mcmc = FALSE){
                                           paste0('rho_cluster'))], 2, median)
 
     fitSM = rstan::optimizing(stanmodels$mSMc, data = data.modstanSM, seed = as.integer(sd), draws = ndr, init = svSM, hessian = T)
-    if(dim(fitSM$theta_tilde)[1] > 1){
-      pars.SM = apply(fitSM$theta_tilde[, c(paste0('a[', 1:N, ']'), paste0('par[', N+1, ']'),
-                                            paste0('par[', N+2, ']'))], 2, median)
-    }else{
-      pars.SM = fitSM$theta_tilde[, c(paste0('a[', 1:N, ']'), paste0('par[', N+1, ']'),
-                                      paste0('par[', N+2, ']'))]
-    }
+    pars.SM = apply(fitSM$theta_tilde[, c(paste0('a[', 1:N, ']'), paste0('par[', N+1, ']'),
+                                          paste0('par[', N+2, ']'))], 2, median)
+
 
 
     llSM = llfSM_Nc(pars.SM,
@@ -472,21 +455,13 @@ anydoseresponseC=function(data, use.mcmc = FALSE){
 
   }
 
-  # if(bf >= 10){
-  #   mess = paste0("Preliminary analysis found evidence of a substantial dose-response effect (Bayes factor : ", bf, " in favor of the saturated model).")
-  # } else{
-  #   mess = paste0("Preliminary analysis found limited evidence of a substantial dose-response effect (Bayes factor : ", bf, " in favor of the saturated model). BMD analysis may proceed, but expert review is recommended if estimates appear unstable or implausible.")
-  # }
-
-
-  if(1/(bf) <= 10){
-    mess = paste0("Preliminary analysis found insufficient evidence of no dose effect (Bayes factor : ", round(1/(bf), 3), " in favor of the NULL (no dose effect) model).")
+  if (bf>=10){
+    mess = "there is sufficient evidence that there is a substantial dose-effect"#; therefore models are fitted and the BMDL is calculated"
   } else{
-    mess = paste0("Preliminary analysis found strong evidence of no dose effect (Bayes factor : ", round(1/(bf), 3), " in favor of the NULL (no dose effect) model). BMD analysis may proceed, but expert review is recommended if estimates appear unstable or implausible.")
+    mess = "attention: there is insufficient evidence that there is a substantial dose-effect"
   }
 
-
-  return(list(bf = 1/bf, bf.message = mess))
+  return(list(bf = bf, bf.message = mess))
 }
 #' @rdname anydoseresponseN
 #' @export
@@ -803,34 +778,23 @@ anydoseresponseQ <- function(dose.a, y.a, n.a, cluster = FALSE, use.mcmc = FALSE
       # }
       llH0 = llfH02_Q(x = pars.H0[1], nvec = n.a, dvec = dose.a, yvec = y.a, rho = pars.H0[2])
 
-      # BIC.H0 = - 2 * llH0 + (2 * log(sum(n.a))) # parms: a, b, d, rho
-      BIC.H0 = - 2 * llH0 + (2 * log(length(n.a))) # parms: a, b, d, rho
-      # BIC.SM = - 2 * llSM + ((data.modstanSM$Ndose + 1) * log(sum(n.a)))
-      BIC.SM = - 2 * llSM + ((data.modstanSM$Ndose + 1) * log(length(n.a)))
-
+      BIC.H0 = - 2 * llH0 + (2 * log(sum(n.a))) # parms: a, b, d, rho
+      BIC.SM = - 2 * llSM + ((data.modstanSM$Ndose + 1) * log(sum(n.a)))
 
     }
 
     # bf = 1/(exp(-0.5 * (BIC.SM - BIC.H0))) = exp(0.5*(BIC.SM - BIC.H0)) # bf in favor of H0 --> reverse to get in favor of SM
     bf = 1/exp(0.5 * (BIC.SM - BIC.H0)) # BF in favor of saturated model
-    # bf = exp(0.5 * (BIC.SM - BIC.H0)) # BF in favor of saturated model
 
   }
 
-  # if(bf >= 10){
-  #   mess = paste0("Preliminary analysis found evidence of a substantial dose-response effect (Bayes factor : ", bf, " in favor of the saturated model).")
-  # } else{
-  #   mess = paste0("Preliminary analysis found limited evidence of a substantial dose-response effect (Bayes factor : ", bf, " in favor of the saturated model). BMD analysis may proceed, but expert review is recommended if estimates appear unstable or implausible.")
-  # }
-
-  if(1/(bf) <= 10){
-    mess = paste0("Preliminary analysis found insufficient evidence of no dose effect (Bayes factor : ", round(1/(bf), 3), " in favor of the NULL (no dose effect) model).")
+  if (bf>=10){
+    mess = "there is sufficient evidence that there is a substantial dose-effect"#; therefore models are fitted and the BMDL is calculated"
   } else{
-    mess = paste0("Preliminary analysis found strong evidence of no dose effect (Bayes factor : ", round(1/(bf), 3), " in favor of the NULL (no dose effect) model). BMD analysis may proceed, but expert review is recommended if estimates appear unstable or implausible.")
+    mess = "attention: there is insufficient evidence that there is a substantial dose-effect"
   }
 
-
-  return(list(bf = 1/bf, bf.message = mess))
+  return(list(bf = bf, bf.message = mess))
 
 
 }

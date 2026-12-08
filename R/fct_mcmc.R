@@ -27,22 +27,16 @@ fun_sampling = function(mod, data, stv,
                         nriterations,warmup,
                         delta,treedepth,seed,pvec){
 
-  opt_ok <- function(o) {
-    is.list(o) && !inherits(o, "try-error") &&
-      !is.null(o$return_code) && isTRUE(o$return_code == 0)
-  }
-
   if(exists("opt")) rm(opt)
   opt = try(rstan::optimizing(mod,data = data,init=stv), silent = T)
-
-  if(!opt_ok(opt)){
+  if(ifelse(is.na(opt[3]),TRUE,(opt[3]!=0))){
     opt = try(rstan::optimizing(mod, data = data), silent = T)
   }
-  # if(class(opt) == 'try-error'){
-  #   opt = c(NA, NA, NA)
-  # }
+  if(class(opt) == 'try-error'){
+    opt = c(NA, NA, NA)
+  }
   n.attempts <- 1
-  while(!opt_ok(opt) & n.attempts < 100){
+  while(ifelse(is.na(opt[3]),TRUE,(opt[3]!=0)) & n.attempts < 100){
     svh=stv
     par = unname(unlist(svh))
 
@@ -97,7 +91,7 @@ fun_sampling = function(mod, data, stv,
 
   }
 
-  if(is.list(opt) && !inherits(opt, "try-error") && !is.null(opt$par)){
+  if(class(opt) != 'try-error'){
     sv = opt$par
   }else{
     sv = unlist(stv)
@@ -193,22 +187,15 @@ fun_samplingC = function(mod, data, stv,
                          nriterations,warmup,
                          delta,treedepth,seed,pvec){
 
-  opt_ok <- function(o) {
-    is.list(o) && !inherits(o, "try-error") &&
-      !is.null(o$return_code) && isTRUE(o$return_code == 0)
-  }
-
   if(exists("opt")) rm(opt)
   opt = try(rstan::optimizing(mod,data = data,init=stv), silent = T)
-
-  if(!opt_ok(opt)){
+  if(ifelse(is.na(opt[3]),TRUE,(opt[3]!=0))){
     opt = try(rstan::optimizing(mod, data = data), silent = T)
   }
-  # if(class(opt) == 'try-error'){
-  #   opt = c(NA, NA, NA)
-  # }
-  n.attempts <- 1
-  while(!opt_ok(opt) & n.attempts < 100){
+  if(class(opt) == 'try-error'){
+    opt = c(NA, NA, NA)
+  }
+  while(ifelse(is.na(opt[3]),TRUE,(opt[3]!=0))){
     svh=stv
     par = unname(unlist(svh))
 
@@ -258,11 +245,9 @@ fun_samplingC = function(mod, data, stv,
     }
     opt=try(rstan::optimizing(mod,data = data,
                               seed=as.integer(seed),init=svh),silent=T)
-
-    n.attempts <- n.attempts + 1
   }
 
-  if(is.list(opt) && !inherits(opt, "try-error") && !is.null(opt$par)){
+  if(class(opt) != 'try-error'){
     sv = opt$par
   }else{
     sv = unlist(stv)
@@ -360,21 +345,16 @@ fun_samplingQ = function(mod, data, stv,
                          nriterations,warmup,
                          delta,treedepth,seed,pvec){
 
-  opt_ok <- function(o) {
-    is.list(o) && !inherits(o, "try-error") &&
-      !is.null(o$return_code) && isTRUE(o$return_code == 0)
-  }
-
   if(exists("opt")) rm(opt)
   opt = try(rstan::optimizing(mod,data = data,init=stv), silent = T)
-  if(!opt_ok(opt)){
+  if(ifelse(is.na(opt[3]),TRUE,(opt[3]!=0))){
     opt = try(rstan::optimizing(mod, data = data), silent = T)
   }
-  # if(class(opt) == 'try-error'){
-  #   opt = c(NA, NA, NA)
-  # }
+  if(class(opt) == 'try-error'){
+    opt = c(NA, NA, NA)
+  }
   n.attempts <- 1
-  while(!opt_ok(opt) && n.attempts < 100){
+  while(ifelse(is.na(opt[3]),TRUE,(opt[3]!=0)) & n.attempts < 100){
     svh=stv
     par = unname(unlist(svh))
 
@@ -400,11 +380,11 @@ fun_samplingQ = function(mod, data, stv,
     n.attempts <- n.attempts + 1
   }
 
-  # if(!ifelse(is.na(opt$return_code),TRUE,(opt$return_code!=0))){
+  # if(!ifelse(is.na(opt[3]),TRUE,(opt[3]!=0))){
   if(data$is_bin == 1) {
 
 
-    if(opt_ok(opt)){
+    if(class(opt) != 'try-error'){
       # sv = opt$par
       sv <- opt$par[names(opt$par) %in% c('par1', 'par2', 'par3')]
     }else{
@@ -430,7 +410,7 @@ fun_samplingQ = function(mod, data, stv,
 
   } else if(data$is_betabin == 1) {
 
-    if(opt_ok(opt)){
+    if(class(opt) != 'try-error'){
       # sv = opt$par
       sv <- opt$par[names(opt$par) %in% c('par1', 'par2', 'par3', 'rho[1]')]
     }else{

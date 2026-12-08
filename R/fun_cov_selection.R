@@ -1,93 +1,3 @@
-## Internal helpers ------------------------------------------------------------
-
-# row k of a prior matrix (covariate data) at columns idx, or element k of a prior vector (no covariate)
-.prow <- function(M, k, idx) if(is.matrix(M)) M[k, idx] else M[k]
-
-# Laplace weight given the log prior density at the mode
-.laplace_w <- function(optMod, lld, min.ll, npar, lprior){
-  DIH <- det(-pracma::pinv(optMod$hessian))
-  DIH <- ifelse(DIH < 0, 0, DIH)
-  exp((npar/2)*log(2*pi) + 0.5*log(DIH) + lld - min.ll + lprior)
-}
-
-# parameter(s) nm from the optimised parameter vector
-.get_par <- function(pars, nm, covar){
-  nmpar <- names(pars)
-  if(covar != 'none') pars[grep(paste0('^', nm, '\\['), nmpar)] else pars[nmpar == nm]
-}
-
-# continuous data: par1 = a, par2 = BMD, par3 = c, par4 = d, par5 = log precision
-.fun.w.cont <- function(optMod, lld, min.ll, nlevels, dataMod, covar, QE4){
-
-  D <- dataMod$data
-  pars <- optMod$par
-
-  a   <- .get_par(pars, 'par1', covar)
-  bmd <- .get_par(pars, 'par2', covar)
-  c   <- pars[names(pars) == 'par3']          # c never depends on the covariate
-  d   <- .get_par(pars, 'par4', covar)
-  s2  <- .get_par(pars, 'par5', covar)
-
-  ia <- if(covar %in% c('a_sigma2', 'all')) seq_len(nlevels) else 1  # a and sigma2
-  ib <- if(covar %in% c('BMD_d', 'all')) seq_len(nlevels) else 1     # BMD and d
-
-  mu  <- if(QE4) D$priormuQ else D$priormu
-  Sig <- if(QE4) D$priorSigmaQ else D$priorSigma
-  td  <- if(QE4) D$truncdQ else D$truncd
-
-  # log of the joint prior density = sum of the log densities of all parameters
-  lprior <-
-    # sigma2
-    sum(dnorm(s2, .prow(mu, 5, ia), Sig[5, 5], log = TRUE)) +
-    # d
-    sum(log(truncnorm::dtruncnorm(d, b = td, mean = .prow(mu, 4, ib), sd = Sig[4, 4]))) +
-    # a
-    sum(log(mc2d::dpert(a, min = .prow(D$priorlb, 1, ia), max = .prow(D$priorub, 1, ia),
-                        mode = .prow(mu, 1, ia), shape = D$shape.a))) +
-    # BMD
-    sum(log(mc2d::dpert(bmd, min = .prow(D$priorlb, 2, ib), max = .prow(D$priorub, 2, ib),
-                        mode = .prow(mu, 2, ib), shape = D$shape.BMD))) +
-    # c (once)
-    log(mc2d::dpert(c, min = .prow(D$priorlb, 3, 1), max = .prow(D$priorub, 3, 1),
-                    mode = .prow(mu, 3, 1), shape = D$shape.c))
-
-  npar <- length(a) + length(bmd) + length(c) + length(d) + length(s2)
-
-  .laplace_w(optMod, lld, min.ll, npar, lprior)
-}
-
-# quantal data: par1 = background, par2 = BMD, par3 = d
-.fun.w.quant <- function(optMod, lld, min.ll, nlevels, dataMod, covar, QE4){
-
-  D <- dataMod$data
-  pars <- optMod$par
-
-  a   <- .get_par(pars, 'par1', covar)
-  bmd <- .get_par(pars, 'par2', covar)
-  d   <- .get_par(pars, 'par3', covar)
-
-  ia <- if(covar %in% c('background', 'all')) seq_len(nlevels) else 1  # background
-  ib <- if(covar %in% c('BMD_d', 'all')) seq_len(nlevels) else 1       # BMD and d
-
-  mu  <- if(QE4) D$priormuQ else D$priormu
-  Sig <- if(QE4) D$priorSigmaQ else D$priorSigma
-  td  <- if(QE4) D$truncdQ else D$truncd
-
-  lprior <-
-    # d
-    sum(log(truncnorm::dtruncnorm(d, b = td, mean = .prow(mu, 3, ib), sd = Sig[3, 3]))) +
-    # background
-    sum(log(mc2d::dpert(a, min = .prow(D$priorlb, 1, ia), max = .prow(D$priorub, 1, ia),
-                        mode = .prow(mu, 1, ia), shape = .prow(D$priorgama, 1, ia)))) +
-    # BMD
-    sum(log(mc2d::dpert(bmd, min = .prow(D$priorlb, 2, ib), max = .prow(D$priorub, 2, ib),
-                        mode = .prow(mu, 2, ib), shape = .prow(D$priorgama, 2, ib))))
-
-  npar <- length(a) + length(bmd) + length(d)
-
-  .laplace_w(optMod, lld, min.ll, npar, lprior)
-}
-
 
 #' Function to calculate weights for Laplace including a covariate effect (used internally)
 #'
@@ -98,8 +8,7 @@
 #' @param dataMod data for optMod
 #' @param covar which parameters depend on covariate
 #'
-#' @description This function computes Laplace weights for a submodel. The prior density at the mode
-#'              is the product of the prior densities of all parameters (computed on the log scale).
+#' @description This function computes Laplace weights for a submodel
 #'
 #' @examples
 #' \dontrun{
@@ -115,35 +24,232 @@
 fun.w <- function(optMod, lld, min.ll, nlevels,
                   dataMod,
                   covar = c('a_sigma2', 'BMD_d', 'all', 'none')) {
-  covar <- match.arg(covar, c('a_sigma2', 'BMD_d', 'all', 'none'))
-  .fun.w.cont(optMod, lld, min.ll, nlevels, dataMod, covar, QE4 = FALSE)
-}
 
+  covar = match.arg(covar, c('a_sigma2', 'BMD_d', 'all', 'none'))
+  pars <- optMod$par
+  nmpar <- names(pars)
+
+  if(covar != 'none'){
+
+    a <- pars[grep("par1\\[", nmpar)]
+    #b <- pars[grep("b\\[", nmpar)]
+    bmd <- pars[grep("par2\\[", nmpar)]
+    # c <- pars[grep("c\\[", nmpar)]
+    c <- pars[nmpar == "par3"]
+    d <- pars[grep("par4\\[", nmpar)]
+    s2 <- pars[grep("par5\\[", nmpar)]
+
+  } else {
+    a <- pars[nmpar == "par1"]
+    #b <- pars[nmpar == "b"]
+    bmd <- pars[nmpar == "par2"]
+    # c <- pars[nmpar == "c"]
+    c <- pars[nmpar == "par3"]
+    d <- pars[nmpar == "par4"]
+    s2 <- pars[nmpar == "par5"]
+  }
+
+  DIH <- det(-pracma::pinv(optMod$hessian))
+  DIH <- ifelse(DIH<0, 0, DIH)
+
+  npar <- sum(c(length(a), length(bmd), length(c), length(d), length(s2)))
+
+  if(covar == 'a_sigma2') {
+
+    w1 <- sum((2*pi)^(npar/2)*sqrt(DIH)*exp(lld-min.ll)*
+
+                # sigma2
+                dnorm(s2, dataMod$data$priormu[5,], dataMod$data$priorSigma[5,5])*
+                # d
+                truncnorm::dtruncnorm(d, b = dataMod$data$truncd, mean = dataMod$data$priormu[4,1],
+                                      sd = dataMod$data$priorSigma[4,4])*
+                # a
+                mc2d::dpert(a, min = dataMod$data$priorlb[1,], max = dataMod$data$priorub[1,],
+                            mode = dataMod$data$priormu[1,], shape = dataMod$data$shape.a)*
+                # BMD
+                mc2d::dpert(bmd, min = dataMod$data$priorlb[2,1], max = dataMod$data$priorub[2,1],
+                            mode = dataMod$data$priormu[2,1], shape = dataMod$data$shape.BMD)*
+                # par3
+                mc2d::dpert(c, min = dataMod$data$priorlb[3,], max = dataMod$data$priorub[3,],
+                            mode = dataMod$data$priormu[3,], shape = dataMod$data$shape.c))
+
+  } else if(covar == 'BMD_d') {
+
+    w1 <- sum((2*pi)^(npar/2)*sqrt(DIH)*exp(lld-min.ll)*
+
+                # sigma2
+                dnorm(s2, dataMod$data$priormu[5,1], dataMod$data$priorSigma[5,5])*
+                # d
+                truncnorm::dtruncnorm(d, b = dataMod$data$truncd, mean = dataMod$data$priormu[4,],
+                                      sd = dataMod$data$priorSigma[4,4])*
+                # a
+                mc2d::dpert(a, min = dataMod$data$priorlb[1,1], max = dataMod$data$priorub[1,1],
+                            mode = dataMod$data$priormu[1,1], shape = dataMod$data$shape.a)*
+                # BMD
+                mc2d::dpert(bmd, min = dataMod$data$priorlb[2,], max = dataMod$data$priorub[2,],
+                            mode = dataMod$data$priormu[2,], shape = dataMod$data$shape.BMD)*
+                # c
+                mc2d::dpert(c, min = dataMod$data$priorlb[3,1], max = dataMod$data$priorub[3,1],
+                            mode = dataMod$data$priormu[3,1], shape = dataMod$data$shape.c))
+
+  } else if(covar == 'all') {
+
+    w1 <- sum((2*pi)^(npar/2)*sqrt(DIH)*exp(lld-min.ll)*
+
+                # sigma2
+                dnorm(s2, dataMod$data$priormu[5,], dataMod$data$priorSigma[5,5])*
+                # d
+                truncnorm::dtruncnorm(d, b = dataMod$data$truncd, mean = dataMod$data$priormu[4,],
+                                      sd = dataMod$data$priorSigma[4,4])*
+                # a
+                mc2d::dpert(a, min = dataMod$data$priorlb[1,], max = dataMod$data$priorub[1,],
+                            mode = dataMod$data$priormu[1,], shape = dataMod$data$shape.a)*
+                # BMD
+                mc2d::dpert(bmd, min = dataMod$data$priorlb[2,], max = dataMod$data$priorub[2,],
+                            mode = dataMod$data$priormu[2,], shape = dataMod$data$shape.BMD)*
+                # c
+                mc2d::dpert(c, min = dataMod$data$priorlb[3,], max = dataMod$data$priorub[3,],
+                            mode = dataMod$data$priormu[3,], shape = dataMod$data$shape.c))
+
+  } else {
+
+    npar <- 5
+
+    w1 <- (2*pi)^(npar/2)*sqrt(DIH)*exp(lld-min.ll)*
+
+      # sigma2
+      dnorm(s2, dataMod$data$priormu[5], dataMod$data$priorSigma[5,5])*
+      # d
+      truncnorm::dtruncnorm(d, b = dataMod$data$truncd, mean = dataMod$data$priormu[4],
+                            sd = dataMod$data$priorSigma[4,4])*
+      # a
+      mc2d::dpert(a, min = dataMod$data$priorlb[1], max = dataMod$data$priorub[1],
+                  mode = dataMod$data$priormu[1], shape = dataMod$data$shape.a)*
+      # BMD
+      mc2d::dpert(bmd, min = dataMod$data$priorlb[2], max = dataMod$data$priorub[2],
+                  mode = dataMod$data$priormu[2], shape = dataMod$data$shape.BMD)*
+      # c
+      mc2d::dpert(c, min = dataMod$data$priorlb[3], max = dataMod$data$priorub[3],
+                  mode = dataMod$data$priormu[3], shape = dataMod$data$shape.c)
+  }
+
+  return(w1)
+}
 #' @rdname fun.w
 #' @export
 fun.w.QE4 <- function(optMod, lld, min.ll, nlevels,
                       dataMod,
                       covar = c('a_sigma2', 'BMD_d', 'all', 'none')) {
-  covar <- match.arg(covar, c('a_sigma2', 'BMD_d', 'all', 'none'))
-  .fun.w.cont(optMod, lld, min.ll, nlevels, dataMod, covar, QE4 = TRUE)
-}
 
-#' @rdname fun.w
-#' @export
-fun.wQ <- function(optMod, lld, min.ll, nlevels,
-                   dataMod,
-                   covar = c('background', 'BMD_d', 'all', 'none')) {
-  covar <- match.arg(covar, c('background', 'BMD_d', 'all', 'none'))
-  .fun.w.quant(optMod, lld, min.ll, nlevels, dataMod, covar, QE4 = FALSE)
-}
+  covar = match.arg(covar, c('a_sigma2', 'BMD_d', 'all', 'none'))
+  pars <- optMod$par
+  nmpar <- names(pars)
 
-#' @rdname fun.w
-#' @export
-fun.wQ.QE4 <- function(optMod, lld, min.ll, nlevels,
-                       dataMod,
-                       covar = c('background', 'BMD_d', 'all', 'none')) {
-  covar <- match.arg(covar, c('background', 'BMD_d', 'all', 'none'))
-  .fun.w.quant(optMod, lld, min.ll, nlevels, dataMod, covar, QE4 = TRUE)
+  if(covar != 'none'){
+
+    a <- pars[grep("par1\\[", nmpar)]
+    #b <- pars[grep("b\\[", nmpar)]
+    bmd <- pars[grep("par2\\[", nmpar)]
+    # c <- pars[grep("c\\[", nmpar)]
+    c <- pars[nmpar == "par3"]
+    d <- pars[grep("par4\\[", nmpar)]
+    s2 <- pars[grep("par5\\[", nmpar)]
+
+  } else {
+    a <- pars[nmpar == "par1"]
+    #b <- pars[nmpar == "b"]
+    bmd <- pars[nmpar == "par2"]
+    # c <- pars[nmpar == "c"]
+    c <- pars[nmpar == "par3"]
+    d <- pars[nmpar == "par4"]
+    s2 <- pars[nmpar == "par5"]
+  }
+
+  DIH <- det(-pracma::pinv(optMod$hessian))
+  DIH <- ifelse(DIH<0, 0, DIH)
+
+  npar <- sum(c(length(a), length(bmd), length(c), length(d), length(s2)))
+
+  if(covar == 'a_sigma2') {
+
+    w1 <- sum((2*pi)^(npar/2)*sqrt(DIH)*exp(lld-min.ll)*
+
+                # sigma2
+                dnorm(s2, dataMod$data$priormuQ[5,], dataMod$data$priorSigmaQ[5,5])*
+                # d
+                truncnorm::dtruncnorm(d, b = dataMod$data$truncdQ, mean = dataMod$data$priormuQ[4,1],
+                                      sd = dataMod$data$priorSigmaQ[4,4])*
+                # a
+                mc2d::dpert(a, min = dataMod$data$priorlb[1,], max = dataMod$data$priorub[1,],
+                            mode = dataMod$data$priormuQ[1,], shape = dataMod$data$shape.a)*
+                # BMD
+                mc2d::dpert(bmd, min = dataMod$data$priorlb[2,1], max = dataMod$data$priorub[2,1],
+                            mode = dataMod$data$priormuQ[2,1], shape = dataMod$data$shape.BMD)*
+                # c
+                mc2d::dpert(c, min = dataMod$data$priorlb[3,], max = dataMod$data$priorub[3,],
+                            mode = dataMod$data$priormuQ[3,], shape = dataMod$data$shape.c))
+
+  } else if(covar == 'BMD_d') {
+
+    w1 <- sum((2*pi)^(npar/2)*sqrt(DIH)*exp(lld-min.ll)*
+
+                # sigma2
+                dnorm(s2, dataMod$data$priormuQ[5,1], dataMod$data$priorSigmaQ[5,5])*
+                # d
+                truncnorm::dtruncnorm(d, b = dataMod$data$truncdQ, mean = dataMod$data$priormuQ[4,],
+                                      sd = dataMod$data$priorSigmaQ[4,4])*
+                # a
+                mc2d::dpert(a, min = dataMod$data$priorlb[1,1], max = dataMod$data$priorub[1,1],
+                            mode = dataMod$data$priormuQ[1,1], shape = dataMod$data$shape.a)*
+                # BMD
+                mc2d::dpert(bmd, min = dataMod$data$priorlb[2,], max = dataMod$data$priorub[2,],
+                            mode = dataMod$data$priormuQ[2,], shape = dataMod$data$shape.BMD)*
+                # c
+                mc2d::dpert(c, min = dataMod$data$priorlb[3,1], max = dataMod$data$priorub[3,1],
+                            mode = dataMod$data$priormuQ[3,1], shape = dataMod$data$shape.c))
+
+  } else if(covar == 'all') {
+
+    w1 <- sum((2*pi)^(npar/2)*sqrt(DIH)*exp(lld-min.ll)*
+
+                # sigma2
+                dnorm(s2, dataMod$data$priormuQ[5,], dataMod$data$priorSigmaQ[5,5])*
+                # d
+                truncnorm::dtruncnorm(d, b = dataMod$data$truncdQ, mean = dataMod$data$priormuQ[4,],
+                                      sd = dataMod$data$priorSigmaQ[4,4])*
+                # a
+                mc2d::dpert(a, min = dataMod$data$priorlb[1,], max = dataMod$data$priorub[1,],
+                            mode = dataMod$data$priormuQ[1,], shape = dataMod$data$shape.a)*
+                # BMD
+                mc2d::dpert(bmd, min = dataMod$data$priorlb[2,], max = dataMod$data$priorub[2,],
+                            mode = dataMod$data$priormuQ[2,], shape = dataMod$data$shape.BMD)*
+                # c
+                mc2d::dpert(c, min = dataMod$data$priorlb[3,], max = dataMod$data$priorub[3,],
+                            mode = dataMod$data$priormuQ[3,], shape = dataMod$data$shape.c))
+
+  } else {
+
+    npar <- 5
+
+    w1 <- (2*pi)^(npar/2)*sqrt(DIH)*exp(lld-min.ll)*
+
+      # sigma2
+      dnorm(s2, dataMod$data$priormuQ[5], dataMod$data$priorSigmaQ[5,5])*
+      # d
+      truncnorm::dtruncnorm(d, b = dataMod$data$truncdQ, mean = dataMod$data$priormuQ[4],
+                            sd = dataMod$data$priorSigmaQ[4,4])*
+      # a
+      mc2d::dpert(a, min = dataMod$data$priorlb[1], max = dataMod$data$priorub[1],
+                  mode = dataMod$data$priormuQ[1], shape = dataMod$data$shape.a)*
+      # BMD
+      mc2d::dpert(bmd, min = dataMod$data$priorlb[2], max = dataMod$data$priorub[2],
+                  mode = dataMod$data$priormuQ[2], shape = dataMod$data$shape.BMD)*
+      # c
+      mc2d::dpert(c, min = dataMod$data$priorlb[3], max = dataMod$data$priorub[3],
+                  mode = dataMod$data$priormuQ[3], shape = dataMod$data$shape.c)
+  }
+
+  return(w1)
 }
 
 #' Function to perform model selection when including a covariate effect (used internally)
@@ -192,8 +298,13 @@ fun_cov_selection <- function(model, model_name, model.none, loglik, data_asigma
                                  data_asigma2$start,
                                  ndraws, seed, pvec)
 
-  if(class(optMod_asigma2) != 'stanfitOptim'){
+  if(is.na(optMod_asigma2[1][1])){
     prior.weightsCov[1] <- 0
+    ll_asigma2 <- NA
+  }else if((ifelse(is.na(optMod_asigma2[[3]]),TRUE,(optMod_asigma2[[3]]!=0)) | length(optMod_asigma2)!=9 | ('Inf' %in% optMod_asigma2$theta_tilde))){
+    # }else if((ifelse(is.na(optMod_asigma2[[3]]),TRUE,(optMod_asigma2[[3]]!=0)) | length(optMod_asigma2)!=9 | ('Inf' %in% optMod_asigma2$par))){
+    prior.weightsCov[1] <- 0
+    # warning('Difficulties fitting the Probit (Lognormal) model; prior weight was set to 0 and the model is not included in model averaging')
     ll_asigma2 <- NA
   }else{
     ll_asigma2 <- loglik(pars = optMod_asigma2$par, x = data_asigma2$data$x, n = data_asigma2$data$n,
@@ -207,7 +318,11 @@ fun_cov_selection <- function(model, model_name, model.none, loglik, data_asigma
   optMod_dBMD <- fun_optimCov(model, data_dBMD$data,
                               data_dBMD$start, ndraws, seed, pvec)
 
-  if(class(optMod_dBMD) != 'stanfitOptim'){
+  if(is.na(optMod_dBMD[1][1])){
+    prior.weightsCov[2] <- 0
+    # warning('Difficulties fitting the Probit (Lognormal) model; prior weight was set to 0 and the model is not included in model averaging')
+    ll_dBMD <- NA
+  }else if((ifelse(is.na(optMod_dBMD[[3]]),TRUE,(optMod_dBMD[[3]]!=0)) | length(optMod_dBMD)!=9 | ('Inf' %in% optMod_dBMD$theta_tilde))){
     prior.weightsCov[2] <- 0
     # warning('Difficulties fitting the Probit (Lognormal) model; prior weight was set to 0 and the model is not included in model averaging')
     ll_dBMD <- NA
@@ -221,7 +336,11 @@ fun_cov_selection <- function(model, model_name, model.none, loglik, data_asigma
 
   optMod_all <- fun_optimCov(model, data_all$data,
                              data_all$start, ndraws, seed, pvec)
-  if(class(optMod_all) != 'stanfitOptim'){
+  if(is.na(optMod_all[1][1])){
+    prior.weightsCov[3] <- 0
+    # warning('Difficulties fitting the Probit (Lognormal) model; prior weight was set to 0 and the model is not included in model averaging')
+    ll_all <- NA
+  }else if((ifelse(is.na(optMod_all[[3]]),TRUE,(optMod_all[[3]]!=0)) | length(optMod_all)!=9 | ('Inf' %in% optMod_all$theta_tilde))){
     prior.weightsCov[3] <- 0
     # warning('Difficulties fitting the Probit (Lognormal) model; prior weight was set to 0 and the model is not included in model averaging')
     ll_all <- NA
@@ -236,7 +355,11 @@ fun_cov_selection <- function(model, model_name, model.none, loglik, data_asigma
   optMod_none <- fun_optim(model.none, data_none$data,
                            data_none$start, ndraws, seed, pvec)
 
-  if(class(optMod_none) != 'stanfitOptim'){
+  if(is.na(optMod_none[1][1])){
+    prior.weightsCov[4] <- 0
+    # warning('Difficulties fitting the Probit (Lognormal) model; prior weight was set to 0 and the model is not included in model averaging')
+    ll_none <- NA
+  }else if((ifelse(is.na(optMod_none[[3]]),TRUE,(optMod_none[[3]]!=0)) | length(optMod_none)!=9 | ('Inf' %in% optMod_none$theta_tilde))){
     prior.weightsCov[4] <- 0
     # warning('Difficulties fitting the Probit (Lognormal) model; prior weight was set to 0 and the model is not included in model averaging')
     ll_none <- NA
@@ -342,6 +465,175 @@ fun_cov_selection <- function(model, model_name, model.none, loglik, data_asigma
   }
 }
 
+#' @rdname fun.w
+#' @export
+fun.wQ <- function(optMod, lld, min.ll, nlevels,
+                   dataMod,
+                   covar = c('background', 'BMD_d', 'all', 'none')) {
+
+  covar = match.arg(covar, c('background', 'BMD_d', 'all', 'none'))
+  pars <- optMod$par
+  nmpar <- names(pars)
+
+  if(covar != 'none'){
+
+    a <- pars[grep("par1\\[", nmpar)]
+    bmd <- pars[grep("par2\\[", nmpar)]
+    d <- pars[grep("par3\\[", nmpar)]
+
+  } else {
+    a <- pars[nmpar == "par1"]
+    bmd <- pars[nmpar == "par2"]
+    d <- pars[nmpar == "par3"]
+  }
+
+  DIH <- det(-pracma::pinv(optMod$hessian))
+  DIH <- ifelse(DIH<0, 0, DIH)
+
+  npar <- sum(c(length(a), length(bmd), length(d)))
+
+  if(covar == 'background') {
+
+    w1 <- sum((2*pi)^(npar/2)*sqrt(DIH)*exp(lld-min.ll)*
+                # d
+                truncnorm::dtruncnorm(d, b = dataMod$data$truncd, mean = dataMod$data$priormu[3,1],
+                                      sd = dataMod$data$priorSigma[3,3])*
+                # a
+                mc2d::dpert(a, min = dataMod$data$priorlb[1,], max = dataMod$data$priorub[1,],
+                            mode = dataMod$data$priormu[1,], shape = dataMod$data$priorgama[1, ])*
+                # BMD
+                mc2d::dpert(bmd, min = dataMod$data$priorlb[2,1], max = dataMod$data$priorub[2,1],
+                            mode = dataMod$data$priormu[2,1], shape = dataMod$data$priorgama[2,1]))
+
+  } else if(covar == 'BMD_d') {
+
+    w1 <- sum((2*pi)^(npar/2)*sqrt(DIH)*exp(lld-min.ll)*
+                # d
+                truncnorm::dtruncnorm(d, b = dataMod$data$truncd, mean = dataMod$data$priormu[3,],
+                                      sd = dataMod$data$priorSigma[3,3])*
+                # a
+                mc2d::dpert(a, min = dataMod$data$priorlb[1,1], max = dataMod$data$priorub[1,1],
+                            mode = dataMod$data$priormu[1,1], shape = dataMod$data$priorgama[1,1])*
+                # BMD
+                mc2d::dpert(bmd, min = dataMod$data$priorlb[2,], max = dataMod$data$priorub[2,],
+                            mode = dataMod$data$priormu[2,], shape = dataMod$data$priorgama[2, ]))
+
+  } else if(covar == 'all') {
+
+    w1 <- sum((2*pi)^(npar/2)*sqrt(DIH)*exp(lld-min.ll)*
+                # d
+                truncnorm::dtruncnorm(d, b = dataMod$data$truncd, mean = dataMod$data$priormu[3,],
+                                      sd = dataMod$data$priorSigma[3,3])*
+                # a
+                mc2d::dpert(a, min = dataMod$data$priorlb[1,], max = dataMod$data$priorub[1,],
+                            mode = dataMod$data$priormu[1,], shape = dataMod$data$priorgama[1,])*
+                # BMD
+                mc2d::dpert(bmd, min = dataMod$data$priorlb[2,], max = dataMod$data$priorub[2,],
+                            mode = dataMod$data$priormu[2,], shape = dataMod$data$priorgama[2,]))
+
+  } else {
+
+    npar <- 3
+
+    w1 <- (2*pi)^(npar/2)*sqrt(DIH)*exp(lld-min.ll)*
+      # d
+      truncnorm::dtruncnorm(d, b = dataMod$data$truncd, mean = dataMod$data$priormu[3],
+                            sd = dataMod$data$priorSigma[3,3])*
+      # a
+      mc2d::dpert(a, min = dataMod$data$priorlb[1], max = dataMod$data$priorub[1],
+                  mode = dataMod$data$priormu[1], shape = dataMod$data$priorgama[1])*
+      # BMD
+      mc2d::dpert(bmd, min = dataMod$data$priorlb[2], max = dataMod$data$priorub[2],
+                  mode = dataMod$data$priormu[2], shape = dataMod$data$priorgama[2])
+  }
+
+  return(w1)
+}
+
+#' @rdname fun.w
+#' @export
+fun.wQ.QE4 <- function(optMod, lld, min.ll, nlevels,
+                       dataMod,
+                       covar = c('background', 'BMD_d', 'all', 'none')) {
+
+  covar = match.arg(covar, c('background', 'BMD_d', 'all', 'none'))
+  pars <- optMod$par
+  nmpar <- names(pars)
+
+  if(covar != 'none'){
+
+    a <- pars[grep("par1\\[", nmpar)]
+    bmd <- pars[grep("par2\\[", nmpar)]
+    d <- pars[grep("par3\\[", nmpar)]
+
+  } else {
+    a <- pars[nmpar == "par1"]
+    bmd <- pars[nmpar == "par2"]
+    d <- pars[nmpar == "par3"]
+  }
+
+  DIH <- det(-pracma::pinv(optMod$hessian))
+  DIH <- ifelse(DIH<0, 0, DIH)
+
+  npar <- sum(c(length(a), length(bmd), length(d)))
+
+  if(covar == 'background') {
+
+    w1 <- sum((2*pi)^(npar/2)*sqrt(DIH)*exp(lld-min.ll)*
+                # d
+                truncnorm::dtruncnorm(d, b = dataMod$data$truncdQ, mean = dataMod$data$priormuQ[3,1],
+                                      sd = dataMod$data$priorSigmaQ[3,3])*
+                # a
+                mc2d::dpert(a, min = dataMod$data$priorlb[1,], max = dataMod$data$priorub[1,],
+                            mode = dataMod$data$priormuQ[1,], shape = dataMod$data$priorgama[1,])*
+                # BMD
+                mc2d::dpert(bmd, min = dataMod$data$priorlb[2,1], max = dataMod$data$priorub[2,1],
+                            mode = dataMod$data$priormuQ[2,1], shape = dataMod$data$priorgama[2,1]))
+
+  } else if(covar == 'BMD_d') {
+
+    w1 <- sum((2*pi)^(npar/2)*sqrt(DIH)*exp(lld-min.ll)*
+                # d
+                truncnorm::dtruncnorm(d, b = dataMod$data$truncdQ, mean = dataMod$data$priormuQ[3,],
+                                      sd = dataMod$data$priorSigmaQ[3,3])*
+                # a
+                mc2d::dpert(a, min = dataMod$data$priorlb[1,1], max = dataMod$data$priorub[1,1],
+                            mode = dataMod$data$priormuQ[1,1], shape = dataMod$data$priorgama[1,1])*
+                # BMD
+                mc2d::dpert(bmd, min = dataMod$data$priorlb[2,], max = dataMod$data$priorub[2,],
+                            mode = dataMod$data$priormuQ[2,], shape = dataMod$data$priorgama[2,]))
+
+  } else if(covar == 'all') {
+
+    w1 <- sum((2*pi)^(npar/2)*sqrt(DIH)*exp(lld-min.ll)*
+                # d
+                truncnorm::dtruncnorm(d, b = dataMod$data$truncdQ, mean = dataMod$data$priormuQ[3,],
+                                      sd = dataMod$data$priorSigmaQ[3,3])*
+                # a
+                mc2d::dpert(a, min = dataMod$data$priorlb[1,], max = dataMod$data$priorub[1,],
+                            mode = dataMod$data$priormuQ[1,], shape = dataMod$data$priorgama[1,])*
+                # BMD
+                mc2d::dpert(bmd, min = dataMod$data$priorlb[2,], max = dataMod$data$priorub[2,],
+                            mode = dataMod$data$priormuQ[2,], shape = dataMod$data$priorgama[2,]))
+
+  } else {
+
+    npar <- 3
+
+    w1 <- (2*pi)^(npar/2)*sqrt(DIH)*exp(lld-min.ll)*
+      # d
+      truncnorm::dtruncnorm(d, b = dataMod$data$truncdQ, mean = dataMod$data$priormuQ[3],
+                            sd = dataMod$data$priorSigmaQ[3,3])*
+      # a
+      mc2d::dpert(a, min = dataMod$data$priorlb[1], max = dataMod$data$priorub[1],
+                  mode = dataMod$data$priormuQ[1], shape = dataMod$data$priorgama[1])*
+      # BMD
+      mc2d::dpert(bmd, min = dataMod$data$priorlb[2], max = dataMod$data$priorub[2],
+                  mode = dataMod$data$priormuQ[2], shape = dataMod$data$priorgama[2])
+  }
+
+  return(w1)
+}
 
 #' @rdname fun_cov_selection
 #' @export
@@ -353,7 +645,11 @@ fun_cov_selectionQ <- function(model, model_name, model.none, loglik, data_bkg, 
   optMod_bkg <- fun_optimQCov(model, data_bkg$data,
                               data_bkg$start, ndraws, seed, pvec)
 
-  if(class(optMod_bkg) != 'stanfitOptim'){
+  if(is.na(optMod_bkg[1][1])){
+    prior.weightsCov[2] <- 0
+    # warning('Difficulties fitting the Probit (Lognormal) model; prior weight was set to 0 and the model is not included in model averaging')
+    ll_bkg <- NA
+  }else if((ifelse(is.na(optMod_bkg[[3]]),TRUE,(optMod_bkg[[3]]!=0)) | length(optMod_bkg)!=9 | ('Inf' %in% optMod_bkg$theta_tilde))){
     prior.weightsCov[1] <- 0
     # warning('Difficulties fitting the Probit (Lognormal) model; prior weight was set to 0 and the model is not included in model averaging')
     ll_bkg <- NA
@@ -368,8 +664,12 @@ fun_cov_selectionQ <- function(model, model_name, model.none, loglik, data_bkg, 
   optMod_dBMD <- fun_optimQCov(model, data_dBMD$data,
                                data_dBMD$start, ndraws, seed, pvec)
 
-  if(class(optMod_dBMD) != 'stanfitOptim'){
+  if(is.na(optMod_dBMD[1][1])){
     prior.weightsCov[2] <- 0
+    # warning('Difficulties fitting the Probit (Lognormal) model; prior weight was set to 0 and the model is not included in model averaging')
+    ll_dBMD <- NA
+  }else if((ifelse(is.na(optMod_dBMD[[3]]),TRUE,(optMod_dBMD[[3]]!=0)) | length(optMod_dBMD)!=9 | ('Inf' %in% optMod_dBMD$theta_tilde))){
+    prior.weightsCov[1] <- 0
     # warning('Difficulties fitting the Probit (Lognormal) model; prior weight was set to 0 and the model is not included in model averaging')
     ll_dBMD <- NA
   }else{
@@ -383,8 +683,12 @@ fun_cov_selectionQ <- function(model, model_name, model.none, loglik, data_bkg, 
   optMod_all <- fun_optimQCov(model, data_all$data,
                               data_all$start, ndraws, seed, pvec)
 
-  if(class(optMod_all) != 'stanfitOptim'){
-    prior.weightsCov[3] <- 0
+  if(is.na(optMod_all[1][1])){
+    prior.weightsCov[2] <- 0
+    # warning('Difficulties fitting the Probit (Lognormal) model; prior weight was set to 0 and the model is not included in model averaging')
+    ll_all <- NA
+  }else if((ifelse(is.na(optMod_all[[3]]),TRUE,(optMod_all[[3]]!=0)) | length(optMod_all)!=9 | ('Inf' %in% optMod_all$theta_tilde))){
+    prior.weightsCov[1] <- 0
     # warning('Difficulties fitting the Probit (Lognormal) model; prior weight was set to 0 and the model is not included in model averaging')
     ll_all <- NA
   }else{
@@ -398,8 +702,12 @@ fun_cov_selectionQ <- function(model, model_name, model.none, loglik, data_bkg, 
   optMod_none <- fun_optimQ(model.none, data_none$data,
                             data_none$start, ndraws, seed, pvec)
 
-  if(class(optMod_none) != 'stanfitOptim'){
-    prior.weightsCov[4] <- 0
+  if(is.na(optMod_none[1][1])){
+    prior.weightsCov[2] <- 0
+    # warning('Difficulties fitting the Probit (Lognormal) model; prior weight was set to 0 and the model is not included in model averaging')
+    ll_none <- NA
+  }else if((ifelse(is.na(optMod_none[[3]]),TRUE,(optMod_none[[3]]!=0)) | length(optMod_none)!=9 | ('Inf' %in% optMod_none$theta_tilde))){
+    prior.weightsCov[1] <- 0
     # warning('Difficulties fitting the Probit (Lognormal) model; prior weight was set to 0 and the model is not included in model averaging')
     ll_none <- NA
   }else{
@@ -438,30 +746,27 @@ fun_cov_selectionQ <- function(model, model_name, model.none, loglik, data_bkg, 
         if(grepl('QE4', model_name)){
           w_dBMD <- fun.wQ.QE4(optMod_dBMD, lld = ll_dBMD, min.ll = minll, nlevels = data_dBMD$data$nlevels,
                                dataMod = data_dBMD, covar = 'BMD_d')
-        }else{
-          w_dBMD <- fun.wQ(optMod_dBMD, lld = ll_dBMD, min.ll = minll, nlevels = data_dBMD$data$nlevels,
-                           dataMod = data_dBMD, covar = 'BMD_d')
         }
+        w_dBMD <- fun.wQ(optMod_dBMD, lld = ll_dBMD, min.ll = minll, nlevels = data_dBMD$data$nlevels,
+                         dataMod = data_dBMD, covar = 'BMD_d')
       }else{w_dBMD <- 0}
 
       if(prior.weightsCov[3] > 0){
         if(grepl('QE4', model_name)){
           w_all <- fun.wQ.QE4(optMod_all, lld = ll_all, min.ll = minll, nlevels = data_all$data$nlevels,
                               dataMod = data_all, covar = 'all')
-        }else{
-          w_all <- fun.wQ(optMod_all, lld = ll_all, min.ll = minll, nlevels = data_all$data$nlevels,
-                          dataMod = data_all, covar = 'all')
         }
+        w_all <- fun.wQ(optMod_all, lld = ll_all, min.ll = minll, nlevels = data_all$data$nlevels,
+                        dataMod = data_all, covar = 'all')
       }else{w_all <- 0}
 
       if(prior.weightsCov[4] > 0){
         if(grepl('QE4', model_name)){
           w_none <- fun.wQ.QE4(optMod_none, lld = ll_none, min.ll = minll, nlevels = 1,
                                dataMod = data_none, covar = 'none')
-        }else{
-          w_none <- fun.wQ(optMod_none, lld = ll_none, min.ll = minll, nlevels = 1,
-                           dataMod = data_none, covar = 'none')
         }
+        w_none <- fun.wQ(optMod_none, lld = ll_none, min.ll = minll, nlevels = 1,
+                         dataMod = data_none, covar = 'none')
       }else{w_none <- 0}
 
       w <- c(w_bkg, w_dBMD, w_all, w_none)
