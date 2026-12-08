@@ -8,6 +8,11 @@ Whenever changes are expected to influence modeling results, this is explicitly 
 
 **MAJOR BUG FIX**:
 
+* fixed the Laplace approximation of the marginal likelihood: the Hessian returned by
+  rstan::optimizing() is on the unconstrained scale, but the Jacobian of the transformation was
+  missing from the model weights. **This influences modeling results:** Laplace model weights
+  (and submodel weights in the covariate analysis), and hence model-averaged BMD/BMDL/BMDU, can change.
+
 * fixed the computation of the Laplace weights of the covariate submodels (fun.w(), fun.w.QE4(),
   fun.wQ(), fun.wQ.QE4()): the prior density at the mode was computed as a sum over covariate
   levels instead of the product of the prior densities of all parameters, and the prior on c was

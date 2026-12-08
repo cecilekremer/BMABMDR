@@ -3,11 +3,31 @@
 # row k of a prior matrix (covariate data) at columns idx, or element k of a prior vector (no covariate)
 .prow <- function(M, k, idx) if(is.matrix(M)) M[k, idx] else M[k]
 
+# log Jacobian of Stan's transformation to the unconstrained scale, at the parameter values `pars`
+# (named vector as returned by rstan::optimizing). rstan::optimizing() returns the Hessian on the
+# unconstrained scale, so the Laplace approximation needs this term when the prior is evaluated
+# on the constrained scale. Bounds as declared in the stan models:
+#   par1 (a)       > 0 (continuous) or in (0, 1) (quantal background)
+#   par2 (BMD)     > 0
+#   pars3i         > 0
+#   pars3d, par6   in (0, 1)   (par6 = rho in the clustered continuous models)
+#   par3/par4 (d), par5, rho (quantal) unbounded: no Jacobian
+.log_jac_laplace <- function(pars, quantal = FALSE){
+  nm <- names(pars)
+  v <- function(name) unname(pars[grepl(paste0('^', name, '(\\[|$)'), nm)])
+  log_lb0  <- function(x) sum(log(x))               # lower = 0
+  log_unit <- function(x) sum(log(x) + log1p(-x))   # lower = 0, upper = 1
+
+  log_lb0(v('par2')) + log_lb0(v('pars3i')) + log_unit(v('pars3d')) +
+    (if(quantal) log_unit(v('par1')) else log_lb0(v('par1')) + log_unit(v('par6')))
+}
+
 # Laplace weight given the log prior density at the mode
-.laplace_w <- function(optMod, lld, min.ll, npar, lprior){
+.laplace_w <- function(optMod, lld, min.ll, npar, lprior, quantal = FALSE){
   DIH <- det(-pracma::pinv(optMod$hessian))
   DIH <- ifelse(DIH < 0, 0, DIH)
-  exp((npar/2)*log(2*pi) + 0.5*log(DIH) + lld - min.ll + lprior)
+  exp((npar/2)*log(2*pi) + 0.5*log(DIH) + lld - min.ll + lprior +
+        .log_jac_laplace(optMod$par, quantal))
 }
 
 # parameter(s) nm from the optimised parameter vector
@@ -85,7 +105,7 @@
 
   npar <- length(a) + length(bmd) + length(d)
 
-  .laplace_w(optMod, lld, min.ll, npar, lprior)
+  .laplace_w(optMod, lld, min.ll, npar, lprior, quantal = TRUE)
 }
 
 

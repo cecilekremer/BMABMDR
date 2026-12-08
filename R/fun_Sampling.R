@@ -1976,7 +1976,10 @@ sampling_MA=function(data.N,data.LN,prior.weights = rep(1,16),
       mc2d::dpert(opt$par[2], min = lb[2], max = ub[2],
                   mode = mu[2], shape = s2)*
       mc2d::dpert(opt$par[9], min = lb[3], max = ub[3],
-                  mode = mu[3], shape = s3)
+                  mode = mu[3], shape = s3)*
+      # Jacobian (Hessian is on the unconstrained scale)
+      exp(.log_jac_laplace(opt$par))
+
     return(w1)
   }
 
@@ -4388,7 +4391,10 @@ sampling_MAc=function(data.N,data.LN,prior.weights = rep(1,16),
                   mode = mu[3], shape = s3)*
       # rho
       mc2d::dpert(opt$par[6], min = lb[6], max = ub[6],
-                  mode = mu[6], shape = 0.0001)
+                  mode = mu[6], shape = 0.0001)*
+      # Jacobian (Hessian is on the unconstrained scale)
+      exp(.log_jac_laplace(opt$par))
+
     return(w1)
   }
 
@@ -6050,7 +6056,9 @@ samplingQ_MA=function(data.Q,prior.weights = rep(1,8),
                   mode = mu[1], shape = s1)*
       # BMD
       mc2d::dpert(opt$par[2], min = lb[2], max = ub[2],
-                  mode = mu[2], shape = s2)
+                  mode = mu[2], shape = s2)*
+      # Jacobian (Hessian is on the unconstrained scale)
+      exp(.log_jac_laplace(opt$par, quantal = TRUE))
 
     return(w1)
   }
@@ -6067,7 +6075,9 @@ samplingQ_MA=function(data.Q,prior.weights = rep(1,8),
       mc2d::dpert(opt$par[2], min = lb[2], max = ub[2],
                   mode = mu[2], shape = s2)*
       mc2d::dpert(opt$par[stringr::str_detect(names(opt$par),'rho')],
-                  min = 0, max = 1, mode = mu[4], shape = 4)
+                  min = 0, max = 1, mode = mu[4], shape = 4)*
+      # Jacobian (Hessian is on the unconstrained scale)
+      exp(.log_jac_laplace(opt$par, quantal = TRUE))
 
     return(w1)
   }
