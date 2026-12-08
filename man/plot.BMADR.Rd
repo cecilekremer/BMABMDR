@@ -14,9 +14,7 @@ plot.BMADR(
   all = FALSE,
   title,
   log = FALSE,
-  conv = FALSE,
-  dose_lab = "",
-  resp_lab = "Response"
+  conv = FALSE
 )
 
 plot.BMADRQ(
@@ -25,9 +23,7 @@ plot.BMADRQ(
   include_data = TRUE,
   all = FALSE,
   title,
-  conv = FALSE,
-  dose_lab = "",
-  resp_lab = expression(P(y == 1))
+  conv = FALSE
 )
 }
 \arguments{

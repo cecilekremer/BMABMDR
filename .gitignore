@@ -1,7 +1,7 @@
 # compiled files
-src/*.so
-src/*.o
-src/*.dll
+/*.so
+/*.o
+/*.dll
 
 # project files
 *.project

@@ -47,8 +47,7 @@ modelTestQ(
   nriterations,
   warmup,
   delta,
-  treedepth,
-  force = 0
+  treedepth
 )
 }
 \arguments{

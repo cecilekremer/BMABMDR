@@ -1,31 +1,4 @@
 
-#' Check whether an optimization result is usable
-#'
-#' Internal helper that tests whether the output of
-#' \code{rstan::optimizing()} (possibly wrapped in \code{try()}) is a
-#' converged fit with a valid matrix of approximate posterior draws. It never
-#' throws an error, so it is safe to use in \code{while} and \code{if}
-#' conditions.
-#'
-#' @param o Result of \code{try(rstan::optimizing(...), silent = TRUE)}. This
-#'   can be a list, a \code{"try-error"} object, or any other object.
-#' @param ndraws Integer. Number of draws requested from
-#'   \code{rstan::optimizing()} (argument \code{draws}). The element
-#'   \code{theta_tilde} must have exactly this many rows.
-#'
-#' @return A single logical value: \code{TRUE} if \code{o} is a list with
-#'   \code{return_code == 0} and a matrix \code{theta_tilde} with
-#'   \code{ndraws} rows, and \code{FALSE} otherwise.
-#'
-#' @keywords internal
-#' @noRd
-opt_ok <- function(o, ndraws) {
-  is.list(o) && !inherits(o, "try-error") &&
-    !is.null(o$return_code) && isTRUE(o$return_code == 0) &&
-    is.matrix(o$theta_tilde) && nrow(o$theta_tilde) == ndraws
-}
-
-
 #' Function to perform Laplace approximation for a given dose-response model (used internally).
 #'
 #' @param mod stan model
@@ -50,17 +23,16 @@ fun_optim = function(mod, data, stv,
   opt=try(rstan::optimizing(mod,data = data,
                             seed=as.integer(seed),draws=ndraws,
                             init=stv, hessian=TRUE),silent=T)
-  if(!is.list(opt)) {
+  if(length(opt)!=9) {
 
     # svh = try(list(par=as.vector(rstan::optimizing(mod,data = data)$par[1:5])),silent=T)
     opt=try(rstan::optimizing(mod,data = data,seed=as.integer(seed),draws=ndraws,hessian=TRUE),silent=T)
   }
-  # if(class(opt) == 'try-error'){
-  #   opt = c(NA, NA, NA)
-  # }
+  if(class(opt) == 'try-error'){
+    opt = c(NA, NA, NA)
+  }
   n.attempts <- 1
-  # while((opt$return_code != 0 || is.null(opt)) && n.attempts < 100){
-  while(!opt_ok(opt, ndraws) && n.attempts < 100){
+  while((ifelse(is.na(opt[3]),TRUE,(opt[3]!=0)) | length(opt)!=9) & n.attempts < 100){
     svh=stv
     par = unname(unlist(svh))
 
@@ -113,15 +85,14 @@ fun_optim = function(mod, data, stv,
 
     n.attempts <- n.attempts + 1
   }
-
-  good <- is.list(opt) && !inherits(opt, "try-error") &&
-    is.matrix(opt$theta_tilde) && nrow(opt$theta_tilde) == ndraws
-  if(!good){
+  if(class(opt) == 'try-error'){
     opt = c(NA, NA, NA)
-  }else{
-    attr(opt, "class") <- "stanfitOptim"
   }
+  # else{
+  #   message('All errors related to \'chol.default()\' can be ignored')
+  # }
 
+  attr(opt, "class") <- "stanfitOptim"
   return(opt)
 
 }
@@ -130,24 +101,19 @@ fun_optim = function(mod, data, stv,
 fun_optimC = function(mod, data, stv,
                       ndraws,seed,pvec){
 
-  # opt_ok <- function(o) {
-  #   is.list(o) && !inherits(o, "try-error") &&
-  #     !is.null(o$return_code) && isTRUE(o$return_code == 0)
-  # }
-
   opt=try(rstan::optimizing(mod,data = data,
                             seed=as.integer(seed),draws=ndraws,
                             init=stv, hessian=TRUE),silent=T)
-  if(!is.list(opt)) {
+  if(length(opt)!=9) {
 
     # svh = try(list(par=as.vector(rstan::optimizing(mod,data = data)$par[1:5])),silent=T)
     opt=try(rstan::optimizing(mod,data = data,seed=as.integer(seed),draws=ndraws,hessian=TRUE),silent=T)
   }
-  # if(class(opt) == 'try-error'){
-  #   opt = c(NA, NA, NA)
-  # }
+  if(class(opt) == 'try-error'){
+    opt = c(NA, NA, NA)
+  }
   n.attempts <- 1
-  while(!opt_ok(opt, ndraws) && n.attempts < 100){
+  while((ifelse(is.na(opt[3]),TRUE,(opt[3]!=0)) | length(opt)!=9) & n.attempts < 100){
     svh=stv
     par = unname(unlist(svh))
 
@@ -199,15 +165,11 @@ fun_optimC = function(mod, data, stv,
                               init=svh,hessian=TRUE),silent=T)
     n.attempts <- n.attempts + 1
   }
-
-  good <- is.list(opt) && !inherits(opt, "try-error") &&
-    is.matrix(opt$theta_tilde) && nrow(opt$theta_tilde) == ndraws
-  if(!good){
+  if(class(opt) == 'try-error'){
     opt = c(NA, NA, NA)
-  }else{
-    attr(opt, "class") <- "stanfitOptim"
   }
 
+  attr(opt, "class") <- "stanfitOptim"
   return(opt)
 
 }
@@ -216,22 +178,17 @@ fun_optimC = function(mod, data, stv,
 fun_optimQ = function(mod, data, stv,
                       ndraws, seed, pvec){
 
-  # opt_ok <- function(o) {
-  #   is.list(o) && !inherits(o, "try-error") &&
-  #     !is.null(o$return_code) && isTRUE(o$return_code == 0)
-  # }
-
   opt=try(rstan::optimizing(mod,data = data,
                             seed=as.integer(seed),draws=ndraws,
                             init=stv, hessian=TRUE),silent=T)
   # if(is.na(opt$return_code) | opt$return_code != 0) {
-  if(!is.list(opt)){
+  if(length(opt)!=9){
     # svh = try(list(par=as.vector(rstan::optimizing(mod,data = data)$par[1:5])),silent=T)
     opt=try(rstan::optimizing(mod,data = data,seed=as.integer(seed),draws=ndraws,hessian=TRUE),silent=T)
   }
-  # if(class(opt) == 'try-error'){
-  #   opt = c(NA, NA, NA)
-  # }
+  if(class(opt) == 'try-error'){
+    opt = c(NA, NA, NA)
+  }
   n.attempts <- 1
   if(class(opt) == 'try-error') {
 
@@ -263,7 +220,7 @@ fun_optimQ = function(mod, data, stv,
 
       if(class(opt) == 'try-error') {
         next
-      } else if(opt_ok(opt, ndraws) || n.attempts == 100){
+      } else if((!is.na(opt[[3]]) | opt[[3]]==0 & length(opt)==9) | n.attempts == 100){
         break
       } else next
       # print(n.attempts)
@@ -271,7 +228,7 @@ fun_optimQ = function(mod, data, stv,
 
   } else {
 
-    while(!opt_ok(opt, ndraws) && n.attempts < 100){ # set limit at 100 because takes longer if there are difficulties
+    while((ifelse(is.na(opt[[3]]),TRUE,(opt[[3]]!=0)) | length(opt)!=9) & n.attempts < 100){ # set limit at 100 because takes longer if there are difficulties
       svh = stv
       par = unname(unlist(svh))
 
@@ -300,15 +257,11 @@ fun_optimQ = function(mod, data, stv,
     }
 
   }
-
-  good <- is.list(opt) && !inherits(opt, "try-error") &&
-    is.matrix(opt$theta_tilde) && nrow(opt$theta_tilde) == ndraws
-  if(!good){
+  if(class(opt) == 'try-error'){
     opt = c(NA, NA, NA)
-  }else{
-    attr(opt, "class") <- "stanfitOptim"
   }
 
+  attr(opt, "class") <- "stanfitOptim"
   return(opt)
 
 }
@@ -317,25 +270,18 @@ fun_optimQ = function(mod, data, stv,
 fun_optimCov = function(mod, data, stv,
                         ndraws,seed,pvec){
 
-  # opt_ok <- function(o) {
-  #   is.list(o) && !inherits(o, "try-error") &&
-  #     !is.null(o$return_code) && isTRUE(o$return_code == 0)
-  # }
-
   opt=try(rstan::optimizing(mod,data = data,
                             seed=as.integer(seed),draws=ndraws,
                             init=stv, hessian=TRUE),silent=T)
-  if(!is.list(opt)) {
+  if(length(opt)!=9) {
 
     # svh = try(list(par=as.vector(rstan::optimizing(mod,data = data)$par[1:5])),silent=T)
     opt=try(rstan::optimizing(mod,data = data,seed=as.integer(seed),draws=ndraws,hessian=TRUE),silent=T)
   }
-  # if(class(opt) == 'try-error'){
-  #   opt = c(NA, NA, NA)
-  # }
+
   if(class(opt)!='try-error'){
-    if(!opt_ok(opt, ndraws)){ # issue with optimizing
-      par = opt$par
+    if(opt$return_code != 0){
+      par = opt$theta_tilde
       a = par[1:data$nlevels_a]
       bmd = par[(data$nlevels_a+1):(data$nlevels_a+data$nlevels_BMD)]
       c = par[(data$nlevels_a+data$nlevels_BMD+1+data$nlevels_d+data$nlevels_a+data$nlevels+data$nlevels_a+1):
@@ -350,7 +296,7 @@ fun_optimCov = function(mod, data, stv,
         dim(pars3i)=1
         svh = list(par1=a,par2=bmd,pars3i=pars3i,pars3d=pars3d,par4=d,par5=s)
       }else if(data$data_type==3|data$data_type==4){
-        pars3d = c
+        pars3d = par[3]
         pars3i = numeric()
         dim(pars3d)=1
         dim(pars3i)=0
@@ -367,8 +313,11 @@ fun_optimCov = function(mod, data, stv,
                                 init=svh,hessian=TRUE),silent=T)
     }
   }
+  if(class(opt) == 'try-error'){
+    opt = c(NA, NA, NA)
+  }
   n.attempts <- 1
-  while(!opt_ok(opt, ndraws) && n.attempts < 10){
+  while((ifelse(is.na(opt[3]),TRUE,(opt[3]!=0)) | length(opt)!=9) & n.attempts < 10){
     svh=stv
     par = unname(unlist(svh))
 
@@ -377,6 +326,8 @@ fun_optimCov = function(mod, data, stv,
     c = par[(data$nlevels_a+data$nlevels_BMD+1):(data$nlevels_a+data$nlevels_BMD+1)]
     d = par[(data$nlevels_a+data$nlevels_BMD+2):(data$nlevels_a+data$nlevels_BMD+1+data$nlevels_d)]
     s = par[(data$nlevels_a+data$nlevels_BMD+1+data$nlevels_d+1):(length(par))]
+
+
 
     if(data$is_informative_a == 1){
       a = runif(length(a), data$priorlb[1], data$priorub[1])
@@ -415,7 +366,7 @@ fun_optimCov = function(mod, data, stv,
       dim(pars3i)=1
       svh = list(par1=a,par2=bmd,pars3i=pars3i,pars3d=pars3d,par4=d,par5=s)
     }else if(data$data_type==3|data$data_type==4){
-      pars3d = c
+      pars3d = par[3]
       pars3i = numeric()
       dim(pars3d)=1
       dim(pars3i)=0
@@ -433,15 +384,11 @@ fun_optimCov = function(mod, data, stv,
 
     n.attempts <- n.attempts + 1
   }
-
-  good <- is.list(opt) && !inherits(opt, "try-error") &&
-    is.matrix(opt$theta_tilde) && nrow(opt$theta_tilde) == ndraws
-  if(!good){
+  if(class(opt) == 'try-error'){
     opt = c(NA, NA, NA)
-  }else{
-    attr(opt, "class") <- "stanfitOptim"
   }
 
+  attr(opt, "class") <- "stanfitOptim"
   return(opt)
 
 }
@@ -450,22 +397,15 @@ fun_optimCov = function(mod, data, stv,
 fun_optimQCov = function(mod, data, stv,
                          ndraws,seed,pvec){
 
-  # opt_ok <- function(o) {
-  #   is.list(o) && !inherits(o, "try-error") &&
-  #     !is.null(o$return_code) && isTRUE(o$return_code == 0)
-  # }
-
   opt=try(rstan::optimizing(mod,data = data,
                             seed=as.integer(seed),draws=ndraws,
                             init=stv, hessian=TRUE),silent=T)
-  if(!is.list(opt)) {
+  if(length(opt)!=9) {
     opt=try(rstan::optimizing(mod,data = data,seed=as.integer(seed),draws=ndraws,hessian=TRUE),silent=T)
   }
-  # if(class(opt) == 'try-error'){
-  #   opt = c(NA, NA, NA)
-  # }
+
   if(class(opt)!='try-error'){
-    if(!opt_ok(opt, ndraws)){
+    if(opt$return_code != 0){
 
       par = opt$par
 
@@ -484,11 +424,11 @@ fun_optimQCov = function(mod, data, stv,
                                 init=svh,hessian=TRUE),silent=T)
     }
   }
-  # if(class(opt) == 'try-error'){
-  #   opt = c(NA, NA, NA)
-  # }
+  if(class(opt) == 'try-error'){
+    opt = c(NA, NA, NA)
+  }
   n.attempts <- 1
-  while(!opt_ok(opt, ndraws) && n.attempts < 10){
+  while((ifelse(is.na(opt[3]),TRUE,(opt[3]!=0)) | length(opt)!=9) & n.attempts < 10){
 
     svh=stv
     par = unname(unlist(svh))
@@ -524,15 +464,11 @@ fun_optimQCov = function(mod, data, stv,
 
     n.attempts <- n.attempts + 1
   }
-
-  good <- is.list(opt) && !inherits(opt, "try-error") &&
-    is.matrix(opt$theta_tilde) && nrow(opt$theta_tilde) == ndraws
-  if(!good){
+  if(class(opt) == 'try-error'){
     opt = c(NA, NA, NA)
-  }else{
-    attr(opt, "class") <- "stanfitOptim"
   }
 
+  attr(opt, "class") <- "stanfitOptim"
   return(opt)
 
 }
