@@ -33,11 +33,10 @@ fun_sampling = function(mod, data, stv,
   }
 
   if(exists("opt")) rm(opt)
-  opt = try(rstan::optimizing(mod,data = data,init=stv), silent = T)
+  opt <- NA
+  if(init_valid(stv, data)) opt = try(rstan::optimizing(mod,data = data,init=stv), silent = T)
 
-  if(!opt_ok(opt)){
-    opt = try(rstan::optimizing(mod, data = data), silent = T)
-  }
+  # (no fallback call without init: starting Stan at a random point can abort R)
   # if(class(opt) == 'try-error'){
   #   opt = c(NA, NA, NA)
   # }
@@ -89,6 +88,10 @@ fun_sampling = function(mod, data, stv,
       dim(pars3d)=1
       dim(pars3i)=0
       svh = list(par1=par[1],par2=par[2],pars3i=pars3i,pars3d=pars3d,par4=par[4],par5=par[5])
+    }
+    if(!init_valid(svh, data)){ # never start Stan at an invalid point
+      n.attempts <- n.attempts + 1
+      next
     }
     opt=try(rstan::optimizing(mod,data = data,
                               seed=as.integer(seed),init=svh),silent=T)
@@ -199,11 +202,10 @@ fun_samplingC = function(mod, data, stv,
   }
 
   if(exists("opt")) rm(opt)
-  opt = try(rstan::optimizing(mod,data = data,init=stv), silent = T)
+  opt <- NA
+  if(init_valid(stv, data)) opt = try(rstan::optimizing(mod,data = data,init=stv), silent = T)
 
-  if(!opt_ok(opt)){
-    opt = try(rstan::optimizing(mod, data = data), silent = T)
-  }
+  # (no fallback call without init: starting Stan at a random point can abort R)
   # if(class(opt) == 'try-error'){
   #   opt = c(NA, NA, NA)
   # }
@@ -255,6 +257,10 @@ fun_samplingC = function(mod, data, stv,
       dim(pars3d)=1
       dim(pars3i)=0
       svh = list(par1=par[1],par2=par[2],pars3i=pars3i,pars3d=pars3d,par4=par[4],par5=par[5],par6=par[6])
+    }
+    if(!init_valid(svh, data)){ # never start Stan at an invalid point
+      n.attempts <- n.attempts + 1
+      next
     }
     opt=try(rstan::optimizing(mod,data = data,
                               seed=as.integer(seed),init=svh),silent=T)
@@ -366,10 +372,9 @@ fun_samplingQ = function(mod, data, stv,
   }
 
   if(exists("opt")) rm(opt)
-  opt = try(rstan::optimizing(mod,data = data,init=stv), silent = T)
-  if(!opt_ok(opt)){
-    opt = try(rstan::optimizing(mod, data = data), silent = T)
-  }
+  opt <- NA
+  if(init_valid_Q(stv)) opt = try(rstan::optimizing(mod,data = data,init=stv), silent = T)
+  # (no fallback call without init: starting Stan at a random point can abort R)
   # if(class(opt) == 'try-error'){
   #   opt = c(NA, NA, NA)
   # }
@@ -395,6 +400,10 @@ fun_samplingQ = function(mod, data, stv,
     #opt=try(rstan::optimizing(mod,data = data,
     #                          seed=as.integer(seed),init=svh),silent=T)
     # seed <- runif(1, 1, 10000)
+    if(!init_valid_Q(svh)){ # never start Stan at an invalid point
+      n.attempts <- n.attempts + 1
+      next
+    }
     opt=try(rstan::optimizing(mod,data = data, init = svh,
                               seed=as.integer(seed)),silent=T)
     n.attempts <- n.attempts + 1
