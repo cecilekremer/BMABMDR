@@ -4,6 +4,13 @@ Whenever changes are expected to influence modeling results, this is explicitly 
 
 ## BMABMDR 0.2.5
 
+* Added a preliminary test for intra-litter correlation (litter effect): anycorrelationC() for continuous
+  individual data and anycorrelationQ() for quantal litter data. A Bayes factor compares a saturated model
+  with and without intra-litter correlation (bridge sampling); the result is reported only. New stan models
+  mLitterN and mLitterQ.
+  
+* fixed bug in anydoseresponseC() calculation of BIC
+
 * plot.BMADR, plot.BMADRQ, print.BMADR and summary.BMADR are now registered as S3 methods
 
 * Added bridge sampling functionality for covariate analysis

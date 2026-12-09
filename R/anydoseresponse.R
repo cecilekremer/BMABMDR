@@ -359,7 +359,7 @@ anydoseresponseC=function(data, use.mcmc = FALSE){
   priorH0 = list(
     priormu = c(mean.a[1], -2*log(1.5*sd(y[y!=0]))),
     priorSigma = diag(c(1,1)),
-    priorlb = 0.001,0,
+    priorlb = 0.001,
     priorub = 2*mean.a[1]
   )
 
@@ -464,7 +464,7 @@ anydoseresponseC=function(data, use.mcmc = FALSE){
 
     BIC.H0 = - 2 * llH0 + (3 * log(sum(y!=0))) # 3 parameters: a, sigma and rho
 
-    BIC.SM = - 2 * llSM + (N+2 * log(sum(y!=0))) # N mean parameters + variance + rho
+    BIC.SM = - 2 * llSM + ((N+2) * log(sum(y!=0))) # N mean parameters + variance + rho
 
     # bf = exp(-0.5 * (BIC.H0 - BIC.SM))
     # bf = 1/(exp(-0.5 * (BIC.SM - BIC.H0))) # bf in favor of H0 --> reverse to get in favor of SM
