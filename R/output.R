@@ -960,22 +960,28 @@ BMDWeights <- function(mod.obj, type = c('continuous', 'quantal'), conv = FALSE)
 
 #' Function to print estimated BMDs and model weights for a BMDBMA model object
 #'
-#' @param mod_obj BMDBMA model object
+#' @param x BMDBMA model object
 #' @param type type of endpoint, either 'continuous' or 'quantal'
+#' @param conv logical indicating if only converged models should be printed. Defaults to FALSE
+#' @param ... further arguments (not used)
 #'
-#' @return datatframe containing BMDs and weights per model
+#' @return datatframe containing BMDs and weights per model (printed); \code{x} is returned invisibly
 #'
+#' @method print BMADR
+#' @export
 #' @export print.BMADR
 #'
-print.BMADR <- function(mod.obj, type = c('continuous', 'quantal'), conv = FALSE) {
+print.BMADR <- function(x, type = c('continuous', 'quantal'), conv = FALSE, ...) {
+  mod.obj <- x
   # message("below are the estimated BMDs per model along with their weights")
   print(knitr::kable(BMDWeights(mod.obj, type, conv = conv),
                      row.names = FALSE))
+  invisible(x)
 }
 
 #' Summary function for BMDBMA model objects
 #'
-#' @param mod_obj BMDBMA model object
+#' @param object BMDBMA model object
 #' @param type type of endpoint, can be 'continuous' or 'quantal'
 #' @param conv logical indicating if only converged models should be summarized. Defaults to FALSE
 #' @param clustered logical indicating if data are clustered (T) or not (F, default)
@@ -983,9 +989,15 @@ print.BMADR <- function(mod.obj, type = c('continuous', 'quantal'), conv = FALSE
 #'
 #' @return datatframe containing BMDs, weights and parameters per model
 #'
+#' @param ... further arguments (not used)
+#'
+#' @method summary BMADR
+#' @export
 #' @export summary.BMADR
 #'
-summary.BMADR <- function(mod.obj, type = c('continuous','quantal'), clustered = FALSE, conv = FALSE) {
+summary.BMADR <- function(object, type = c('continuous','quantal'), clustered = FALSE, conv = FALSE, ...) {
+  mod.obj <- object
+  type <- match.arg(type)
   if(type == 'continuous'){
 
     if(is.BMADR2(mod.obj)[2] == 2){

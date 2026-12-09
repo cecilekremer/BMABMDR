@@ -222,7 +222,7 @@ test_that("Prepare data",{
 
   ## Create plots
   pFLBMD = plot.BMADR(
-    mod.obj = FLBMD,
+    x = FLBMD,
     weight_type = "LP",
     log = FALSE,
     include_data = TRUE,

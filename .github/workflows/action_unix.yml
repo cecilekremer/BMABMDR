@@ -1,12 +1,12 @@
 name: build-binary-unix
 
 on:
-  push:
-    branches:
-      - 'testing'
-  pull_request:
-    branches:
-      - 'testing'
+  # push:
+  #   branches:
+  #     - 'testing'
+  # pull_request:
+  #   branches:
+  #     - 'testing'
   workflow_dispatch:
 
 jobs:

@@ -74,7 +74,8 @@ DRM <- function(Model, type = c("increasing", "decreasing", "quantal")) {
 
 #' Function to plot the analysis results
 #'
-#' @param mod.obj BMDBMA model object
+#' @param x BMDBMA model object
+#' @param ... further arguments (not used)
 #' @param type dose-response type for continuous endpoints. It can either be "increasing" or "decreasing"
 #' @param clustered logical indicating whether clustered data is used
 #' @param weight_type type of model weight to be plotted. It can either be "BS" (for bridge sampling) or "LP" (for full laplace)
@@ -97,16 +98,19 @@ DRM <- function(Model, type = c("increasing", "decreasing", "quantal")) {
 #'
 #' @return A plot of estimated BMD credible intervals, model weights, model fits, and model-averaged fit with posterior density of the BMD
 #'
+#' @method plot BMADR
+#' @export
 #' @export plot.BMADR
 #'
-plot.BMADR <- function(mod.obj,
+plot.BMADR <- function(x,
                        type = c("increasing", "decreasing"),
                        clustered = FALSE,
                        weight_type = c("BS", "LP"),
                        include_data = TRUE,
                        all = FALSE, title, log = FALSE, conv = FALSE,
-                       dose_lab = "", resp_lab = "Response"
+                       dose_lab = "", resp_lab = "Response", ...
 ) {
+  mod.obj <- x
   type <- match.arg(type)
   weight_type <- match.arg(weight_type)
   q <- mod.obj$q
@@ -1462,13 +1466,16 @@ plot.BMADR <- function(mod.obj,
 
 
 #' @rdname plot.BMADR
+#' @method plot BMADRQ
 #' @export
-plot.BMADRQ <- function(mod.obj,
+#' @export plot.BMADRQ
+plot.BMADRQ <- function(x,
                         weight_type = c("BS", "LP"),
                         include_data = TRUE,
                         all = FALSE, title, conv = FALSE,
-                        dose_lab = "", resp_lab = expression(P(y==1))
+                        dose_lab = "", resp_lab = expression(P(y==1)), ...
 ) {
+  mod.obj <- x
   type <- 'quantal'
   weight_type <- match.arg(weight_type)
   q <- mod.obj$q

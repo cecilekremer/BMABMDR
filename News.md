@@ -4,6 +4,8 @@ Whenever changes are expected to influence modeling results, this is explicitly 
 
 ## BMABMDR 0.2.5
 
+* plot.BMADR, plot.BMADRQ, print.BMADR and summary.BMADR are now registered as S3 methods
+
 * Added bridge sampling functionality for covariate analysis
 
 **MAJOR BUG FIX**:
