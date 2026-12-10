@@ -37,7 +37,7 @@ parameters{
   real<lower=0, upper=1> par1; //a
   real<lower=0> par2; //BMD
   real par3; // d on a log scale
-  array[is_betabin] real rho;
+  array[is_betabin] real<lower=0, upper=1> rho;
 }
 transformed parameters{
   real<lower=0, upper=1> a;

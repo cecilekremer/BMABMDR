@@ -86,7 +86,7 @@
   }else if(bf10 <= 1/10){
     mess <- paste0('Preliminary analysis found strong evidence of no intra-litter correlation (Bayes factor ',
                    fmt_bf(-log_bf10), ' in favour of no correlation; ', rho_txt,
-                   '). Models without litter effect may be used.')
+                   '). Models without litter effect should be used.')
   }else{
     mess <- paste0('Preliminary analysis found inconclusive evidence for intra-litter correlation (Bayes factor ',
                    format(signif(bf10, 3)), ' in favour of correlation; ', rho_txt,

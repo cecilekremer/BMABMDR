@@ -37,7 +37,7 @@ parameters{
   real<lower=0, upper=1> par1; //a
   real<lower=0> par2; //BMD
   real par3; // d on a log scale
-  array[is_betabin] real rho; //will be defined if beta-binomial is to be fitted
+  array[is_betabin] real<lower=0, upper=1> rho; //will be defined if beta-binomial is to be fitted
 }
 transformed parameters{
   real a;

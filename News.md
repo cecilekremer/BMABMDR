@@ -9,13 +9,15 @@ Whenever changes are expected to influence modeling results, this is explicitly 
   with and without intra-litter correlation (bridge sampling); the result is reported only. New stan models
   mLitterN and mLitterQ.
   
+* added parameter constraints for rho in quantal litter data
+  
 * fixed bug in anydoseresponseC() calculation of BIC
 
 * plot.BMADR, plot.BMADRQ, print.BMADR and summary.BMADR are now registered as S3 methods
 
 * Added bridge sampling functionality for covariate analysis
 
-**MAJOR BUG FIX**:
+**MAJOR BUG FIXES**:
 
 * fixed the Laplace approximation of the marginal likelihood: the Hessian returned by
   rstan::optimizing() is on the unconstrained scale, but the Jacobian of the transformation was
