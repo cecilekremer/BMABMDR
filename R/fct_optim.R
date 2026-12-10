@@ -57,7 +57,8 @@ init_valid <- function(svh, data) {
 #' Check starting values for the quantal-response (Q) models
 #'
 #' Internal helper: \code{par1} (background) must lie in (0, 1), \code{par2}
-#' (BMD) must be positive and all values must be finite. See
+#' (BMD) must be positive, \code{rho} (if present) must lie in (0, 1) and all
+#' values must be finite. See
 #' \code{init_valid}.
 #'
 #' @param svh Named list of initial values (par1, par2, par3, ...).
@@ -72,6 +73,7 @@ init_valid_Q <- function(svh) {
   if (length(allv) == 0 || any(!is.finite(allv))) return(FALSE)
   if (any(svh$par1 <= 0 | svh$par1 >= 1)) return(FALSE)
   if (any(svh$par2 <= 0)) return(FALSE)
+  if (length(svh$rho) && any(svh$rho <= 0 | svh$rho >= 1)) return(FALSE)
   TRUE
 }
 

@@ -17,7 +17,15 @@ Whenever changes are expected to influence modeling results, this is explicitly 
 
 * Added bridge sampling functionality for covariate analysis
 
+* corrected the constant (2*pi)^(k/2) in the Laplace weights to the number of parameters k of the models
+  (clustered continuous: 6, quantal: 3, quantal beta-binomial: 4). The constant is the same for all models
+  within an analysis and cancels when the weights are normalised, so results are unchanged.
+
 **MAJOR BUG FIXES**:
+
+* the Laplace approximation of the marginal likelihood now includes the Jacobian of the bounded
+  correlation parameter rho in the beta-binomial quantal models. **This influences modeling results**
+  (Laplace weights of clustered quantal data).
 
 * fixed the Laplace approximation of the marginal likelihood: the Hessian returned by
   rstan::optimizing() is on the unconstrained scale, but the Jacobian of the transformation was

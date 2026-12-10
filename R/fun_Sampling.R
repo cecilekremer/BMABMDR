@@ -4372,7 +4372,7 @@ sampling_MAc=function(data.N,data.LN,prior.weights = rep(1,16),
 
   fun.w <- function(DIH, ll, min.ll, opt, mu, sig, lb, ub, s1, s2, s3, td){
 
-    w1 <- (2*pi)^(2.5)*sqrt(DIH)*exp(ll-min.ll)*
+    w1 <- (2*pi)^(3)*sqrt(DIH)*exp(ll-min.ll)*
       # d, sigma2
       # mvtnorm::dmvnorm(opt$par[c(4,5)],mean=mu[c(4,5)],
       # sigma=sig[c(4,5),c(4,5)])*
@@ -6048,7 +6048,7 @@ samplingQ_MA=function(data.Q,prior.weights = rep(1,8),
   # the weights
   fun.w.bin <- function(DIH, ll, min.ll, opt, mu, sig, lb, ub, s1, s2, td){
 
-    w1 <- (2*pi)^(2.5)*sqrt(DIH)*exp(ll-min.ll)*
+    w1 <- (2*pi)^(1.5)*sqrt(DIH)*exp(ll-min.ll)*
       # d
       truncnorm::dtruncnorm(opt$par[3], b = td, mean = mu[3], sd = sig[3,3])*
       # a
@@ -6065,7 +6065,7 @@ samplingQ_MA=function(data.Q,prior.weights = rep(1,8),
 
   fun.w.betabin <- function(DIH, ll, min.ll, opt, mu, sig, lb, ub, s1, s2, td){
 
-    w1 <- (2*pi)^(2.5)*sqrt(DIH)*exp(ll-min.ll)*
+    w1 <- (2*pi)^(2)*sqrt(DIH)*exp(ll-min.ll)*
       # d
       truncnorm::dtruncnorm(opt$par[3], b = td, mean = mu[3], sd = sig[3,3])*
       # a

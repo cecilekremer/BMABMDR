@@ -11,7 +11,8 @@
 #   par2 (BMD)     > 0
 #   pars3i         > 0
 #   pars3d, par6   in (0, 1)   (par6 = rho in the clustered continuous models)
-#   par3/par4 (d), par5, rho (quantal) unbounded: no Jacobian
+#   rho (quantal, beta-binomial) in (0, 1)
+#   par3/par4 (d), par5 unbounded: no Jacobian
 .log_jac_laplace <- function(pars, quantal = FALSE){
   nm <- names(pars)
   v <- function(name) unname(pars[grepl(paste0('^', name, '(\\[|$)'), nm)])
@@ -19,7 +20,8 @@
   log_unit <- function(x) sum(log(x) + log1p(-x))   # lower = 0, upper = 1
 
   log_lb0(v('par2')) + log_lb0(v('pars3i')) + log_unit(v('pars3d')) +
-    (if(quantal) log_unit(v('par1')) else log_lb0(v('par1')) + log_unit(v('par6')))
+    (if(quantal) log_unit(v('par1')) + log_unit(v('rho'))   # rho: absent (binomial) -> 0
+     else log_lb0(v('par1')) + log_unit(v('par6')))
 }
 
 # Laplace weight given the log prior density at the mode
