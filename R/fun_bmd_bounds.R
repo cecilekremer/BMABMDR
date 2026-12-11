@@ -7,14 +7,20 @@
 # set to the upper bound. With MCMC they cannot occur, so this is only a safety check there.
 # The upper bound is data$priorub[2]: 1 (extended = FALSE), extended.value (extended = TRUE) or
 # prior.BMD[3]/maxDose (user-specified), on the scaled axis.
-.cap_bmd_draws <- function(draws, data){
+# A message (and warning) is only given when the share of capped draws is at least 0.01% (as printed);
+# smaller exceedances (e.g. a single draw) are capped without message, as they do not affect the
+# reported BMDL/BMD/BMDU.
+.cap_bmd_draws <- function(draws, data, min.pct = 0.01){
   ub <- data$priorub[2]
   if(is.null(ub) || length(ub) == 0 || !is.finite(ub)) return(list(draws = draws, msg = ''))
-  out <- !is.na(draws) & draws > ub
+  # small tolerance so that draws equal to the bound up to floating-point error are not counted
+  out <- !is.na(draws) & draws > ub * (1 + 1e-8)
   if(!any(out)) return(list(draws = draws, msg = ''))
-  msg <- sprintf('%.2f%% of the model-averaged BMD draws exceeded the upper bound of the BMD prior (%s) and were set to that bound; check the BMDU estimate.',
-                 100*mean(out), format(signif(ub*data$maxD, 4)))
   draws[out] <- ub
+  pct <- round(100*mean(out), 2)
+  if(pct < min.pct) return(list(draws = draws, msg = ''))
+  msg <- sprintf('%.2f%% of the model-averaged BMD draws exceeded the upper bound of the BMD prior (%s) and were set to that bound; check the BMDU estimate.',
+                 pct, format(signif(ub*data$maxD, 4)))
   list(draws = draws, msg = msg)
 }
 

@@ -7,9 +7,9 @@ Whenever changes are expected to influence modeling results, this is explicitly 
 * model-averaged BMD draws are no longer truncated at maxDose^2 (a bound from before extended.value was introduced,
   which depended on the dose units). Instead, draws above the upper bound of the BMD prior (possible with the
   Laplace approximation) are set to that bound, before BMDL/BMD/BMDU are computed; p.msg then reports the
-  percentage of draws affected, and a warning is issued. **This can influence modeling results:** the Laplace
-  BMDU can change when draws exceeded the prior bound, and MCMC BMD_Mixture quantiles are no longer cut at
-  maxDose^2 when 1 < maxDose < extended.value.
+  percentage of draws affected, and a warning is issued (only when at least 0.01% of the draws were affected). 
+  **This can influence modeling results:** the Laplace BMDU can change when draws exceeded the prior bound, 
+  and MCMC BMD_Mixture quantiles are no longer cut at maxDose^2 when 1 < maxDose < extended.value.
 
 * covariate analysis (Laplace): the Quadratic Exponential (QE4) models now use their own starting values (startQ)
   in fun_cov_selection() and fun_cov_selectionQ(), as in the analyses without covariate. This can slightly
