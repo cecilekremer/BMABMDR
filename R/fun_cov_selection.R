@@ -209,9 +209,12 @@ fun_cov_selection <- function(model, model_name, model.none, loglik, data_asigma
                               data_all, data_none, prior.weightsCov = rep(1, 4),
                               pvec, ndraws, td, seed){
 
+  # QE4 models use their own starting values (startQ), as in the analyses without covariate
+  get_start <- function(dat) if(grepl('QE4', model_name)) dat$startQ else dat$start
+
   # fit all four submodels
   optMod_asigma2 <- fun_optimCov(model, data_asigma2$data,
-                                 data_asigma2$start,
+                                 get_start(data_asigma2),
                                  ndraws, seed, pvec)
 
   if(class(optMod_asigma2) != 'stanfitOptim'){
@@ -227,7 +230,7 @@ fun_cov_selection <- function(model, model_name, model.none, loglik, data_asigma
 
 
   optMod_dBMD <- fun_optimCov(model, data_dBMD$data,
-                              data_dBMD$start, ndraws, seed, pvec)
+                              get_start(data_dBMD), ndraws, seed, pvec)
 
   if(class(optMod_dBMD) != 'stanfitOptim'){
     prior.weightsCov[2] <- 0
@@ -242,7 +245,7 @@ fun_cov_selection <- function(model, model_name, model.none, loglik, data_asigma
   }
 
   optMod_all <- fun_optimCov(model, data_all$data,
-                             data_all$start, ndraws, seed, pvec)
+                             get_start(data_all), ndraws, seed, pvec)
   if(class(optMod_all) != 'stanfitOptim'){
     prior.weightsCov[3] <- 0
     # warning('Difficulties fitting the Probit (Lognormal) model; prior weight was set to 0 and the model is not included in model averaging')
@@ -256,7 +259,7 @@ fun_cov_selection <- function(model, model_name, model.none, loglik, data_asigma
   }
 
   optMod_none <- fun_optim(model.none, data_none$data,
-                           data_none$start, ndraws, seed, pvec)
+                           get_start(data_none), ndraws, seed, pvec)
 
   if(class(optMod_none) != 'stanfitOptim'){
     prior.weightsCov[4] <- 0
@@ -371,9 +374,13 @@ fun_cov_selectionQ <- function(model, model_name, model.none, loglik, data_bkg, 
                                data_all, data_none, prior.weightsCov = rep(1, 4),
                                pvec, ndraws, td, seed){
 
+  # QE4 models use their own starting values (startQ), as in the analyses without covariate
+  get_start <- function(dat) if(grepl('QE4', model_name)) dat$startQ else dat$start
+
+
   # fit all four submodels
   optMod_bkg <- fun_optimQCov(model, data_bkg$data,
-                              data_bkg$start, ndraws, seed, pvec)
+                              get_start(data_bkg), ndraws, seed, pvec)
 
   if(class(optMod_bkg) != 'stanfitOptim'){
     prior.weightsCov[1] <- 0
@@ -388,7 +395,7 @@ fun_cov_selectionQ <- function(model, model_name, model.none, loglik, data_bkg, 
   }
 
   optMod_dBMD <- fun_optimQCov(model, data_dBMD$data,
-                               data_dBMD$start, ndraws, seed, pvec)
+                               get_start(data_dBMD), ndraws, seed, pvec)
 
   if(class(optMod_dBMD) != 'stanfitOptim'){
     prior.weightsCov[2] <- 0
@@ -403,7 +410,7 @@ fun_cov_selectionQ <- function(model, model_name, model.none, loglik, data_bkg, 
   }
 
   optMod_all <- fun_optimQCov(model, data_all$data,
-                              data_all$start, ndraws, seed, pvec)
+                              get_start(data_all), ndraws, seed, pvec)
 
   if(class(optMod_all) != 'stanfitOptim'){
     prior.weightsCov[3] <- 0
@@ -418,7 +425,7 @@ fun_cov_selectionQ <- function(model, model_name, model.none, loglik, data_bkg, 
   }
 
   optMod_none <- fun_optimQ(model.none, data_none$data,
-                            data_none$start, ndraws, seed, pvec)
+                            get_start(data_none), ndraws, seed, pvec)
 
   if(class(optMod_none) != 'stanfitOptim'){
     prior.weightsCov[4] <- 0

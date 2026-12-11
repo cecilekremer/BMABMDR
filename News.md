@@ -4,6 +4,10 @@ Whenever changes are expected to influence modeling results, this is explicitly 
 
 ## BMABMDR 0.2.5
 
+* covariate analysis (Laplace): the Quadratic Exponential (QE4) models now use their own starting values (startQ)
+  in fun_cov_selection() and fun_cov_selectionQ(), as in the analyses without covariate. This can slightly
+  change results for the QE4 models if the optimiser previously converged to a different mode.
+
 * Added a preliminary test for intra-litter correlation (litter effect): anycorrelationC() for continuous
   individual data and anycorrelationQ() for quantal litter data. A Bayes factor compares a saturated model
   with and without intra-litter correlation (bridge sampling); the result is reported only. New stan models
