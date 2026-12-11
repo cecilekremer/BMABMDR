@@ -77,7 +77,7 @@
 #' @return `bf` Bayes factor comparing the best model against saturated ANOVA model
 #' @return `covs` matrix with covariances between parameters b-d and BMD-d
 #' @return `corrs` matrix with correlation between parameters b-d and BMD-d
-#' @return `p.msg` warning message if model averaged posterior has been truncated
+#' @return `p.msg` warning message if model-averaged BMD draws exceeded the upper bound of the BMD prior and were set to that bound (empty if not)
 #' @return `w.msg` warning message if Laplace weights could not be computed and one model gets all the weight
 #' @return `shift` shift value for lognormal data
 #' @return `BIC.SM` BIC value of saturated model, used to test for GOF
@@ -1415,16 +1415,14 @@ sampling_MA=function(data.N,data.LN,prior.weights = rep(1,16),
     if("L4_LN" %in% names(count)) sample(as.matrix(fitstanL4_LN)[,"mu_inf"],count[names(count)=="L4_LN"],replace=T)
   ))
 
+  # keep BMD draws within the support of the BMD prior (see .cap_bmd_draws)
+  cap <- .cap_bmd_draws(mabmd1, data)
+  mabmd1 <- cap$draws
+  p.msg <- .add_bmd_msg(get0('p.msg', envir = environment(), inherits = FALSE, ifnotfound = ''),
+                        'Bridge sampling', cap$msg)
+
   macib=(quantile(mabmd1,pvec, na.rm = T))*data$maxD
   names(macib)=c("BMDL","BMD","BMDU") # original scale
-
-  if(TRUE %in% (mabmd1 > data$maxD) && data$maxD > 1){
-    mabmd1 = ifelse(mabmd1 > data$maxD, data$maxD, mabmd1)
-    p.msg = 'The model averaged posterior distribution has been truncated at max(Dose)^2. You can continue but check the BMDU estimate.'
-    warnings('The model averaged posterior distribution has been truncated at max(Dose)^2. You can continue but check the BMDU estimate.')
-  }else{
-    p.msg = ''
-  }
 
   BMDq_bs = (quantile(mabmd1, seq(0,1,0.005), na.rm = T))*data$maxD
 
@@ -1504,16 +1502,14 @@ sampling_MA=function(data.N,data.LN,prior.weights = rep(1,16),
       if("L4_LN" %in% names(count)) sample(as.matrix(fitstanL4_LN)[,2],count[names(count)=="L4_LN"],replace=T)
     ))
 
+    # keep BMD draws within the support of the BMD prior (see .cap_bmd_draws)
+    cap <- .cap_bmd_draws(mabmd.conv1, data)
+    mabmd.conv1 <- cap$draws
+    p.msg <- .add_bmd_msg(get0('p.msg', envir = environment(), inherits = FALSE, ifnotfound = ''),
+                          'Bridge sampling (converged models only)', cap$msg)
+
     macib.conv=(quantile(mabmd.conv1,pvec, na.rm = T))*data$maxD
     names(macib.conv)=c("BMDL","BMD","BMDU")
-
-    if(TRUE %in% (mabmd.conv1 > data$maxD) && data$maxD > 1){
-      mabmd.conv1 = ifelse(mabmd.conv1 > data$maxD, data$maxD, mabmd.conv1)
-      p.msg = 'The model averaged posterior distribution has been truncated at max(Dose)^2. You can continue but check the BMDU estimate.'
-      warnings('The model averaged posterior distribution has been truncated at max(Dose)^2. You can continue but check the BMDU estimate.')
-    }else{
-      p.msg = ''
-    }
 
     BMDq_bs_conv = (quantile(mabmd.conv1, seq(0,1,0.005), na.rm = T))*data$maxD
 
@@ -2176,16 +2172,14 @@ sampling_MA=function(data.N,data.LN,prior.weights = rep(1,16),
     if(prior.weights[16]>0) sample(as.matrix(fitstanL4_LN)[,2],count[16],replace=T)
   ))
 
+  # keep BMD draws within the support of the BMD prior (see .cap_bmd_draws)
+  cap <- .cap_bmd_draws(mabmd, data)
+  mabmd <- cap$draws
+  p.msg <- .add_bmd_msg(get0('p.msg', envir = environment(), inherits = FALSE, ifnotfound = ''),
+                        'Hybrid Laplace', cap$msg)
+
   macilp=(quantile(mabmd,pvec, na.rm = T))*data$maxD
   names(macilp)=c("BMDL","BMD","BMDU") # on original scale
-
-  if(TRUE %in% (mabmd > data$maxD) && data$maxD > 1){
-    mabmd = ifelse(mabmd > data$maxD, data$maxD, mabmd)
-    p.msg = 'The model averaged posterior distribution has been truncated at max(Dose)^2. You can continue but check the BMDU estimate.'
-    warnings('The model averaged posterior distribution has been truncated at max(Dose)^2. You can continue but check the BMDU estimate.')
-  }else{
-    p.msg = ''
-  }
 
   BMDq_ls = (quantile(mabmd, seq(0,1,0.005), na.rm = T))*data$maxD
 
@@ -2237,16 +2231,14 @@ sampling_MA=function(data.N,data.LN,prior.weights = rep(1,16),
       if(p.weights.new[16]>0) sample(as.matrix(fitstanL4_LN)[,2],count[16],replace=T)
     ))
 
+    # keep BMD draws within the support of the BMD prior (see .cap_bmd_draws)
+    cap <- .cap_bmd_draws(mabmd.conv, data)
+    mabmd.conv <- cap$draws
+    p.msg <- .add_bmd_msg(get0('p.msg', envir = environment(), inherits = FALSE, ifnotfound = ''),
+                          'Hybrid Laplace (converged models only)', cap$msg)
+
     macilp.conv=(quantile(mabmd.conv,pvec, na.rm = T))*data$maxD
     names(macilp.conv)=c("BMDL","BMD","BMDU")
-
-    if(TRUE %in% (mabmd.conv > data$maxD) && data$maxD > 1){
-      mabmd.conv = ifelse(mabmd.conv > data$maxD, data$maxD, mabmd.conv)
-      p.msg = 'The model averaged posterior distribution has been truncated at max(Dose)^2. You can continue but check the BMDU estimate.'
-      warnings('The model averaged posterior distribution has been truncated at max(Dose)^2. You can continue but check the BMDU estimate.')
-    }else{
-      p.msg = ''
-    }
 
     BMDq_ls_conv = (quantile(mabmd.conv, seq(0,1,0.005), na.rm = T))*data$maxD
 
@@ -3728,16 +3720,14 @@ sampling_MAc=function(data.N,data.LN,prior.weights = rep(1,16),
     if("L4_LN" %in% names(count)) sample(as.matrix(fitstanL4_LN)[,2],count[names(count)=="L4_LN"],replace=T)
   ))
 
+  # keep BMD draws within the support of the BMD prior (see .cap_bmd_draws)
+  cap <- .cap_bmd_draws(mabmd1, data)
+  mabmd1 <- cap$draws
+  p.msg <- .add_bmd_msg(get0('p.msg', envir = environment(), inherits = FALSE, ifnotfound = ''),
+                        'Bridge sampling', cap$msg)
+
   macib=(quantile(mabmd1,pvec, na.rm = T))*data$maxD
   names(macib)=c("BMDL","BMD","BMDU") # original scale
-
-  if(TRUE %in% (mabmd1 > data$maxD)  && data$maxD > 1){
-    mabmd1 = ifelse(mabmd1 > data$maxD, data$maxD, mabmd1)
-    p.msg = 'The model averaged posterior distribution has been truncated at max(Dose)^2. You can continue but check the BMDU estimate.'
-    warnings('The model averaged posterior distribution has been truncated at max(Dose)^2. You can continue but check the BMDU estimate.')
-  }else{
-    p.msg = ''
-  }
 
   BMDq_bs = (quantile(mabmd1, seq(0,1,0.005), na.rm = T))*data$maxD
 
@@ -3817,16 +3807,14 @@ sampling_MAc=function(data.N,data.LN,prior.weights = rep(1,16),
       if("L4_LN" %in% names(count)) sample(as.matrix(fitstanL4_LN)[,2],count[names(count)=="L4_LN"],replace=T)
     ))
 
+    # keep BMD draws within the support of the BMD prior (see .cap_bmd_draws)
+    cap <- .cap_bmd_draws(mabmd.conv1, data)
+    mabmd.conv1 <- cap$draws
+    p.msg <- .add_bmd_msg(get0('p.msg', envir = environment(), inherits = FALSE, ifnotfound = ''),
+                          'Bridge sampling (converged models only)', cap$msg)
+
     macib.conv=(quantile(mabmd.conv1,pvec, na.rm = T))*data$maxD
     names(macib.conv)=c("BMDL","BMD","BMDU")
-
-    if(TRUE %in% (mabmd.conv1 > data$maxD) && data$maxD > 1){
-      mabmd.conv1 = ifelse(mabmd.conv1 > data$maxD, data$maxD, mabmd.conv1)
-      p.msg = 'The model averaged posterior distribution has been truncated at max(Dose)^2. You can continue but check the BMDU estimate.'
-      warnings('The model averaged posterior distribution has been truncated at max(Dose)^2. You can continue but check the BMDU estimate.')
-    }else{
-      p.msg = ''
-    }
 
     BMDq_bs_conv = (quantile(mabmd.conv1, seq(0,1,0.005), na.rm = T))*data$maxD
 
@@ -4594,16 +4582,14 @@ sampling_MAc=function(data.N,data.LN,prior.weights = rep(1,16),
     if(prior.weights[16]>0) sample(as.matrix(fitstanL4_LN)[,2],count[16],replace=T)
   ))
 
+  # keep BMD draws within the support of the BMD prior (see .cap_bmd_draws)
+  cap <- .cap_bmd_draws(mabmd, data)
+  mabmd <- cap$draws
+  p.msg <- .add_bmd_msg(get0('p.msg', envir = environment(), inherits = FALSE, ifnotfound = ''),
+                        'Hybrid Laplace', cap$msg)
+
   macilp=(quantile(mabmd,pvec, na.rm = T))*data$maxD
   names(macilp)=c("BMDL","BMD","BMDU") # on original scale
-
-  if(TRUE %in% (mabmd > data$maxD) && data$maxD > 1){
-    mabmd = ifelse(mabmd > data$maxD, data$maxD, mabmd)
-    p.msg = 'The model averaged posterior distribution has been truncated at max(Dose)^2. You can continue but check the BMDU estimate.'
-    warnings('The model averaged posterior distribution has been truncated at max(Dose)^2. You can continue but check the BMDU estimate.')
-  }else{
-    p.msg = ''
-  }
 
   BMDq_ls = (quantile(mabmd, seq(0,1,0.005), na.rm = T))*data$maxD
 
@@ -4655,16 +4641,14 @@ sampling_MAc=function(data.N,data.LN,prior.weights = rep(1,16),
       if(p.weights.new[16]>0) sample(as.matrix(fitstanL4_LN)[,2],count[16],replace=T)
     ))
 
+    # keep BMD draws within the support of the BMD prior (see .cap_bmd_draws)
+    cap <- .cap_bmd_draws(mabmd.conv, data)
+    mabmd.conv <- cap$draws
+    p.msg <- .add_bmd_msg(get0('p.msg', envir = environment(), inherits = FALSE, ifnotfound = ''),
+                          'Hybrid Laplace (converged models only)', cap$msg)
+
     macilp.conv=(quantile(mabmd.conv,pvec, na.rm = T))*data$maxD
     names(macilp.conv)=c("BMDL","BMD","BMDU")
-
-    if(TRUE %in% (mabmd.conv > data$maxD) && data$maxD > 1){
-      mabmd.conv = ifelse(mabmd.conv > data$maxD, data$maxD, mabmd.conv)
-      p.msg = 'The model averaged posterior distribution has been truncated at max(Dose)^2. You can continue but check the BMDU estimate.'
-      warnings('The model averaged posterior distribution has been truncated at max(Dose)^2. You can continue but check the BMDU estimate.')
-    }else{
-      p.msg = ''
-    }
 
     BMDq_ls_conv = (quantile(mabmd.conv, seq(0,1,0.005), na.rm = T))*data$maxD
 
@@ -5713,16 +5697,14 @@ samplingQ_MA=function(data.Q,prior.weights = rep(1,8),
     if("L4_Q" %in% names(count)) sample(as.matrix(fitstanL4_Q)[,"a"],count[names(count)=="L4_Q"],replace=T)
   ))
 
+  # keep BMD draws within the support of the BMD prior (see .cap_bmd_draws)
+  cap <- .cap_bmd_draws(mabmd1, data)
+  mabmd1 <- cap$draws
+  p.msg <- .add_bmd_msg(get0('p.msg', envir = environment(), inherits = FALSE, ifnotfound = ''),
+                        'Bridge sampling', cap$msg)
+
   macib=quantile(mabmd1,pvec, na.rm = T)*data$maxD
   names(macib)=c("BMDL","BMD","BMDU") # original scale
-
-  if(TRUE %in% (mabmd1 > data$maxD) && data$maxD > 1){
-    mabmd1 = ifelse(mabmd1 > data$maxD, data$maxD, mabmd1)
-    p.msg = 'The model averaged posterior distribution has been truncated at max(Dose)^2. You can continue but check the BMDU estimate.'
-    warnings('The model averaged posterior distribution has been truncated at max(Dose)^2. You can continue but check the BMDU estimate.')
-  }else{
-    p.msg = ''
-  }
 
   BMDq_bs = quantile(mabmd1, seq(0,1,0.005), na.rm = T)*data$maxD
 
@@ -5780,16 +5762,14 @@ samplingQ_MA=function(data.Q,prior.weights = rep(1,8),
       if("L4_Q" %in% names(count)) sample(as.matrix(fitstanL4_Q)[,2],count[names(count)=="L4_Q"],replace=T)
     ))
 
+    # keep BMD draws within the support of the BMD prior (see .cap_bmd_draws)
+    cap <- .cap_bmd_draws(mabmd.conv1, data)
+    mabmd.conv1 <- cap$draws
+    p.msg <- .add_bmd_msg(get0('p.msg', envir = environment(), inherits = FALSE, ifnotfound = ''),
+                          'Bridge sampling (converged models only)', cap$msg)
+
     macib.conv <- quantile(mabmd.conv1,pvec, na.rm = T)*data$maxD
     names(macib.conv) <- c("BMDL","BMD","BMDU")
-
-    if(TRUE %in% (mabmd.conv1 > data$maxD) && data$maxD > 1){
-      mabmd.conv1 = ifelse(mabmd.conv1 > data$maxD, data$maxD, mabmd.conv1)
-      p.msg = 'The model averaged posterior distribution has been truncated at max(Dose)^2. You can continue but check the BMDU estimate.'
-      warnings('The model averaged posterior distribution has been truncated at max(Dose)^2. You can continue but check the BMDU estimate.')
-    }else{
-      p.msg = ''
-    }
 
     BMDq_bs_conv <- quantile(mabmd.conv1, seq(0,1,0.005), na.rm = T)*data$maxD
 
@@ -6249,16 +6229,14 @@ samplingQ_MA=function(data.Q,prior.weights = rep(1,8),
 
   ))
 
+  # keep BMD draws within the support of the BMD prior (see .cap_bmd_draws)
+  cap <- .cap_bmd_draws(mabmd, data)
+  mabmd <- cap$draws
+  p.msg <- .add_bmd_msg(get0('p.msg', envir = environment(), inherits = FALSE, ifnotfound = ''),
+                        'Hybrid Laplace', cap$msg)
+
   macilp=quantile(mabmd,pvec, na.rm = T)*data$maxD
   names(macilp)=c("BMDL","BMD","BMDU") # on original scale
-
-  if(TRUE %in% (mabmd > data$maxD) && data$maxD > 1){
-    mabmd = ifelse(mabmd > data$maxD, data$maxD, mabmd)
-    p.msg = 'The model averaged posterior distribution has been truncated at max(Dose)^2. You can continue but check the BMDU estimate.'
-    warnings('The model averaged posterior distribution has been truncated at max(Dose)^2. You can continue but check the BMDU estimate.')
-  }else{
-    p.msg = ''
-  }
 
   BMDq_ls = quantile(mabmd, seq(0,1,0.005), na.rm = T)*data$maxD
 
@@ -6299,16 +6277,14 @@ samplingQ_MA=function(data.Q,prior.weights = rep(1,8),
       if(p.weights.new[8]>0) sample(as.matrix(fitstanL4_Q)[,2],count[8],replace=T)
     ))
 
+    # keep BMD draws within the support of the BMD prior (see .cap_bmd_draws)
+    cap <- .cap_bmd_draws(mabmd.conv, data)
+    mabmd.conv <- cap$draws
+    p.msg <- .add_bmd_msg(get0('p.msg', envir = environment(), inherits = FALSE, ifnotfound = ''),
+                          'Hybrid Laplace (converged models only)', cap$msg)
+
     macilp.conv = quantile(mabmd.conv,pvec, na.rm = T)*data$maxD
     names(macilp.conv)=c("BMDL","BMD","BMDU")
-
-    if(TRUE %in% (mabmd.conv > data$maxD) && data$maxD > 1){
-      mabmd.conv = ifelse(mabmd.conv > data$maxD, data$maxD, mabmd.conv)
-      p.msg = 'The model averaged posterior distribution has been truncated at max(Dose)^2. You can continue but check the BMDU estimate.'
-      warnings('The model averaged posterior distribution has been truncated at max(Dose)^2. You can continue but check the BMDU estimate.')
-    }else{
-      p.msg = ''
-    }
 
     BMDq_ls_conv = quantile(mabmd.conv, seq(0,1,0.005), na.rm = T)*data$maxD
 

@@ -57,7 +57,7 @@
 #' @return `bf` Bayes factor comparing the best model against saturated ANOVA model
 #' @return `covs` matrix with covariances between parameters b-d and BMD-d
 #' @return `corrs` matrix with correlation between parameters b-d and BMD-d
-#' @return `p.msg` warning message if model averaged posterior has been truncated
+#' @return `p.msg` warning message if model-averaged BMD draws exceeded the upper bound of the BMD prior and were set to that bound (empty if not)
 #' @return `w.msg` warning message if Laplace weights could not be computed and one model gets all the weight
 #' @return `shift` shift value for lognormal data
 #' @return `BIC.SM` BIC value of saturated model, used to test for GOF
@@ -1610,6 +1610,12 @@ full.laplace_MA=function(data.N, data.LN,
     ))
 
 
+    # keep BMD draws within the support of the BMD prior (see .cap_bmd_draws)
+    cap <- .cap_bmd_draws(mabmd, data)
+    mabmd <- cap$draws
+    p.msg <- .add_bmd_msg(get0('p.msg', envir = environment(), inherits = FALSE, ifnotfound = ''),
+                          '', cap$msg)
+
     maci=quantile(mabmd,pvec, na.rm = T)*data$maxD ## original scale
     names(maci)=c("BMDL","BMD","BMDU")
     if(maci[1] == 0){
@@ -1619,14 +1625,6 @@ full.laplace_MA=function(data.N, data.LN,
       maci[2] = 0.000000001
     }
 
-
-    if(TRUE %in% (mabmd > data$maxD) && data$maxD > 1){
-      mabmd = ifelse(mabmd > data$maxD, data$maxD, mabmd)
-      p.msg = 'The model averaged posterior distribution has been truncated at max(Dose)^2 for plotting functionality. You can continue but check the BMDU estimate. Bridge sampling might perform better.'
-      warnings('The model averaged posterior distribution has been truncated at max(Dose)^2 for plotting functionality. You can continue but check the BMDU estimate. Bridge sampling might perform better.')
-    }else{
-      p.msg = ''
-    }
 
     BMDq = quantile(mabmd, seq(0,1,0.005), na.rm = T)*data$maxD ## original scale
 
@@ -3219,16 +3217,14 @@ full.laplace_MAc=function(data.N, data.LN,
       if(prior.weights[15]>0) sample(optP4_LNI$theta_tilde[,2],count[15],replace=T),
       if(prior.weights[16]>0) sample(optL4_LNI$theta_tilde[,2],count[16],replace=T)
     ))
+    # keep BMD draws within the support of the BMD prior (see .cap_bmd_draws)
+    cap <- .cap_bmd_draws(mabmd, data)
+    mabmd <- cap$draws
+    p.msg <- .add_bmd_msg(get0('p.msg', envir = environment(), inherits = FALSE, ifnotfound = ''),
+                          '', cap$msg)
+
     maci=quantile(mabmd,pvec, na.rm = T)*data$maxD ## original scale
     names(maci)=c("BMDL","BMD","BMDU")
-
-    if(TRUE %in% (mabmd > data$maxD)  && data$maxD > 1){
-      mabmd = ifelse(mabmd > data$maxD, data$maxD, mabmd)
-      p.msg = 'The model averaged posterior distribution has been truncated at max(Dose)^2. You can continue but check the BMDU estimate. Bridge sampling might perform better.'
-      warnings('The model averaged posterior distribution has been truncated at max(Dose)^2. You can continue but check the BMDU estimate. Bridge sampling might perform better.')
-    }else{
-      p.msg = ''
-    }
 
     BMDq = quantile(mabmd, seq(0,1,0.005), na.rm = T)*data$maxD ## original scale
 
@@ -4320,16 +4316,14 @@ full.laplaceQ_MA=function(data.Q, prior.weights = rep(1, 8),
     if(prior.weights[8]>0) sample(optL4_Q$theta_tilde[,2],count[8],replace=T)
   ))
 
+  # keep BMD draws within the support of the BMD prior (see .cap_bmd_draws)
+  cap <- .cap_bmd_draws(mabmd, data)
+  mabmd <- cap$draws
+  p.msg <- .add_bmd_msg(get0('p.msg', envir = environment(), inherits = FALSE, ifnotfound = ''),
+                        '', cap$msg)
+
   maci=quantile(mabmd,pvec, na.rm = T)*data$maxD ## original scale
   names(maci)=c("BMDL","BMD","BMDU")
-
-  if(TRUE %in% (mabmd > data$maxD) && data$maxD > 1){
-    mabmd = ifelse(mabmd > data$maxD, data$maxD, mabmd)
-    p.msg = 'The model averaged posterior distribution has been truncated at max(Dose)^2. You can continue but check the BMDU estimate. Bridge sampling might perform better.'
-    warnings('The model averaged posterior distribution has been truncated at max(Dose)^2. You can continue but check the BMDU estimate. Bridge sampling might perform better.')
-  }else{
-    p.msg = ''
-  }
 
   BMDq = quantile(mabmd, seq(0,1,0.005), na.rm = T)*data$maxD ## original scale
 
