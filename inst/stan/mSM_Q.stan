@@ -100,10 +100,10 @@ model{
 
   for(k in 2:Ndose){
     if(force_monotone == 1){
-      par[k] ~ uniform(0, priorub[2]);
+      target += uniform_lpdf(par[k] | 0, priorub[2]);
       // par[k] ~ uniform(0, 1);
     }else{
-      par[k] ~ uniform(-priorub[2], priorub[2]);//pert_dist(priorlb, priormu[1], priorub, 4);
+      target += uniform_lpdf(par[k] | -priorub[2], priorub[2]);//pert_dist(priorlb, priormu[1], priorub, 4);
       // par[k] ~ uniform(-1, 1);
     }
   }

@@ -206,12 +206,12 @@ model{
 
   // sigma prior
   for(i in 1:nlevels_sigma){
-    par5[i] ~ normal(priormu[5,i],priorSigma[5,5]);
+    target += normal_lpdf(par5[i] | priormu[5,i],priorSigma[5,5]);
   }
 
   //d prior
   for(i in 1:nlevels_d){
-    par4[i] ~ normal(priormu[4,i],priorSigma[4,4])T[,truncd];
+    target += (par4[i] > truncd) ? negative_infinity() : (normal_lpdf(par4[i] | priormu[4,i],priorSigma[4,4]) - normal_lcdf(truncd | priormu[4,i],priorSigma[4,4]));
   }
 
   // c prior (always constant)

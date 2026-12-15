@@ -104,7 +104,7 @@ model {
   
   // d prior
   for (i in 1 : nlevels_d) {
-    par3[i] ~ normal(priormu[3, i], priorSigma[3, 3]) T[ , truncd];
+    target += (par3[i] > truncd) ? negative_infinity() : (normal_lpdf(par3[i] | priormu[3, i], priorSigma[3, 3]) - normal_lcdf(truncd | priormu[3, i], priorSigma[3, 3]));
   }
   
   if (nlevels_d > 1 && nlevels_BMD > 1 && nlevels_a == 1) {

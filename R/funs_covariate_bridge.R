@@ -12,44 +12,6 @@
 ###############################################################################
 
 
-#' Normalising-constant correction for bridge sampling of covariate submodels (used internally)
-#'
-#' @param data data list passed to the stan model (i.e. the \code{$data} element returned by the PREP_DATA functions)
-#' @param is_QE4 logical, is this the Quadratic Exponential model (which uses \code{priorSigmaQ})
-#' @param quantal logical, quantal (TRUE) or continuous (FALSE, default) data
-#'
-#' @description The continuous stan models specify the normal priors on \code{par4} (d) and \code{par5} (log precision),
-#'              and the quantal stan models the normal prior on \code{par3} (d),
-#'              with the \code{~} statement, which drops the normalising constant
-#'              \eqn{-\log(\sqrt{2\pi}) - \log(\sigma)} of each prior term. \code{rstan::log_prob()}, which is used by
-#'              \code{bridgesampling::bridge_sampler()}, therefore returns an unnormalised log posterior.
-#'              Within one model this does not matter, and between the 16 dose-response models without covariate
-#'              the dropped constants are identical so they cancel. The covariate submodels however have a
-#'              different number of d (and sigma2) parameters (1 or nlevels), so the dropped constants
-#'              differ between submodels and must be added back before the marginal likelihoods are compared.
-#'              (The PERT priors are user-defined densities and are kept in full; the truncation term of the prior on d
-#'              is kept by stan as well.)
-#'
-#' @return a scalar to be added to the log marginal likelihood returned by \code{bridgesampling::bridge_sampler()}
-#'
-#' @export bridge_logml_correction
-#'
-bridge_logml_correction <- function(data, is_QE4 = FALSE, quantal = FALSE){
-
-  Sig <- if(is_QE4) data$priorSigmaQ else data$priorSigma
-  n_d <- if(is.null(data$nlevels_d)) 1 else data$nlevels_d         # number of d parameters
-
-  if(quantal){
-    # only the prior on d (par3) is normal
-    return(- n_d * (0.5*log(2*pi) + log(Sig[3, 3])))
-  }
-
-  n_s <- if(is.null(data$nlevels_sigma)) 1 else data$nlevels_sigma # number of par5 (sigma2) parameters
-
-  - n_d * (0.5*log(2*pi) + log(Sig[4, 4])) - n_s * (0.5*log(2*pi) + log(Sig[5, 5]))
-}
-
-
 #' Function to perform MCMC sampling for a dose-response model with covariate effect (used internally)
 #'
 #' @param mod stan model with covariate effect (e.g. \code{stanmodels$mE4COV})
@@ -161,7 +123,9 @@ fun_samplingCov <- function(mod, data, stv,
 
 ## Internal helpers ------------------------------------------------------------
 
-# log marginal likelihood with bridge sampling, corrected for dropped constants
+# log marginal likelihood with bridge sampling. The stan models add all prior densities with
+# target += (normal_lpdf, uniform_lpdf, truncation term), so the log density is fully normalised and
+# no constant needs to be added back. (data, is_QE4 and quantal are kept for compatibility.)
 .bridge_logml_cov <- function(fit, data, is_QE4, quantal = FALSE){
 
   bs <- try(bridgesampling::bridge_sampler(fit, silent = TRUE), silent = TRUE)
@@ -170,7 +134,7 @@ fun_samplingCov <- function(mod, data, stv,
   }
   err <- try(bridgesampling::error_measures(bs)$cv, silent = TRUE)
 
-  list(logml = bs$logml + bridge_logml_correction(data, is_QE4, quantal),
+  list(logml = bs$logml,
        logml_raw = bs$logml,
        cv = if(inherits(err, 'try-error') || is.null(err)) NA_real_ else as.numeric(err))
 }

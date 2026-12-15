@@ -4,6 +4,16 @@ Whenever changes are expected to influence modeling results, this is explicitly 
 
 ## BMABMDR 0.2.5
 
+* the stan models now add the normal and uniform prior densities with target += (normal_lpdf, uniform_lpdf,
+  and for the truncated priors on d the term -normal_lcdf), instead of the ~ statement, which drops the
+  normalising constants. Posterior inference, BMD estimation and Laplace results are unchanged, but marginal
+  likelihoods obtained with bridge sampling are now fully normalised. **This influences modeling results:**
+  bridge-sampling Bayes factors that compare models with different dropped constants were biased: the
+  goodness-of-fit Bayes factor for quantal data (modelTestQ, MCMC; saturated model versus fitted model), the
+  Bayes factors of the test for a dose-response (saturated model versus null model) and, with a prior on d
+  other than the default 'N11', the weights of the QE4 model versus the other models. The Bayes factor in
+  favour of the saturated model was too large, so a model could incorrectly be judged to fit insufficiently.
+
 * the output of a covariate analysis (full.laplace_MA_Cov, full.laplace_MA_Q_Cov, sampling_MA_Cov,
   sampling_MA_Q_Cov) now has class BMADRCov, with its own print(), summary() and plot() methods. plot()
   returns the BMD credible intervals and model weights per covariate level, the model fit (via basic.plot() /

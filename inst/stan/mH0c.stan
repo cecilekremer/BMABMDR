@@ -56,7 +56,7 @@ transformed parameters{
 model{
 
   par[1] ~ pert_dist(priorlb, priormu[1], priorub, priorg);
-  par[2] ~ normal(priormu[2],priorSigma[2,2]);
+  target += normal_lpdf(par[2] | priormu[2],priorSigma[2,2]);
   par[3] ~ pert_dist(0, 0.5, 1, 0.0001);
 
   if(data_type == 1 || data_type == 3){

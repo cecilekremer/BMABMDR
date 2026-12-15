@@ -45,6 +45,8 @@ RcppExport SEXP _rcpp_module_boot_stan_fit4mLN4COV_mod();
 RcppExport SEXP _rcpp_module_boot_stan_fit4mLN4_Q_mod();
 RcppExport SEXP _rcpp_module_boot_stan_fit4mLN4_Q_COV_mod();
 RcppExport SEXP _rcpp_module_boot_stan_fit4mLN4c_mod();
+RcppExport SEXP _rcpp_module_boot_stan_fit4mLitterN_mod();
+RcppExport SEXP _rcpp_module_boot_stan_fit4mLitterQ_mod();
 RcppExport SEXP _rcpp_module_boot_stan_fit4mP4_mod();
 RcppExport SEXP _rcpp_module_boot_stan_fit4mP4COV_mod();
 RcppExport SEXP _rcpp_module_boot_stan_fit4mP4_Q_mod();
@@ -93,6 +95,8 @@ static const R_CallMethodDef CallEntries[] = {
     {"_rcpp_module_boot_stan_fit4mLN4_Q_mod", (DL_FUNC) &_rcpp_module_boot_stan_fit4mLN4_Q_mod, 0},
     {"_rcpp_module_boot_stan_fit4mLN4_Q_COV_mod", (DL_FUNC) &_rcpp_module_boot_stan_fit4mLN4_Q_COV_mod, 0},
     {"_rcpp_module_boot_stan_fit4mLN4c_mod", (DL_FUNC) &_rcpp_module_boot_stan_fit4mLN4c_mod, 0},
+    {"_rcpp_module_boot_stan_fit4mLitterN_mod", (DL_FUNC) &_rcpp_module_boot_stan_fit4mLitterN_mod, 0},
+    {"_rcpp_module_boot_stan_fit4mLitterQ_mod", (DL_FUNC) &_rcpp_module_boot_stan_fit4mLitterQ_mod, 0},
     {"_rcpp_module_boot_stan_fit4mP4_mod", (DL_FUNC) &_rcpp_module_boot_stan_fit4mP4_mod, 0},
     {"_rcpp_module_boot_stan_fit4mP4COV_mod", (DL_FUNC) &_rcpp_module_boot_stan_fit4mP4COV_mod, 0},
     {"_rcpp_module_boot_stan_fit4mP4_Q_mod", (DL_FUNC) &_rcpp_module_boot_stan_fit4mP4_Q_mod, 0},

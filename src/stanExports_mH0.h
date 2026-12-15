@@ -40,7 +40,7 @@ static constexpr std::array<const char*, 51> locations_array__ =
   " (in 'string', line 37, column 2 to line 41, column 3)",
   " (in 'string', line 42, column 2 to column 26)",
   " (in 'string', line 45, column 2 to column 59)",
-  " (in 'string', line 46, column 2 to column 48)",
+  " (in 'string', line 46, column 2 to column 63)",
   " (in 'string', line 55, column 6 to line 57, column 84)",
   " (in 'string', line 54, column 21 to line 58, column 5)",
   " (in 'string', line 54, column 4 to line 58, column 5)",
@@ -385,7 +385,7 @@ public:
                            stan::model::index_uni(1)), priorub, priorg,
                          pstream__));
         current_statement__ = 12;
-        lp_accum__.add(stan::math::normal_lpdf<propto__>(
+        lp_accum__.add(stan::math::normal_lpdf<false>(
                          stan::model::rvalue(par, "par",
                            stan::model::index_uni(2)),
                          stan::model::rvalue(priormu, "priormu",
@@ -504,7 +504,7 @@ public:
                            stan::model::index_uni(1)), priorub, priorg,
                          pstream__));
         current_statement__ = 12;
-        lp_accum__.add(stan::math::normal_lpdf<propto__>(
+        lp_accum__.add(stan::math::normal_lpdf<false>(
                          stan::model::rvalue(par, "par",
                            stan::model::index_uni(2)),
                          stan::model::rvalue(priormu, "priormu",

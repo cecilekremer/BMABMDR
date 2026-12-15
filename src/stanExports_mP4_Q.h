@@ -27,12 +27,12 @@ namespace model_mP4_Q_namespace {
 using stan::model::model_base_crtp;
 using namespace stan::math;
 stan::math::profile_map profiles__;
-static constexpr std::array<const char*, 92> locations_array__ =
+static constexpr std::array<const char*, 91> locations_array__ =
   {" (found before start of program)",
   " (in 'string', line 35, column 2 to column 30)",
   " (in 'string', line 36, column 2 to column 21)",
   " (in 'string', line 37, column 2 to column 12)",
-  " (in 'string', line 38, column 2 to column 29)",
+  " (in 'string', line 38, column 2 to column 47)",
   " (in 'string', line 41, column 2 to column 27)",
   " (in 'string', line 42, column 2 to column 9)",
   " (in 'string', line 43, column 2 to column 9)",
@@ -73,8 +73,7 @@ static constexpr std::array<const char*, 92> locations_array__ =
   " (in 'string', line 67, column 2 to line 77, column 3)",
   " (in 'string', line 80, column 4 to column 71)",
   " (in 'string', line 81, column 4 to column 71)",
-  " (in 'string', line 82, column 4 to column 57)",
-  " (in 'string', line 82, column 49 to column 55)",
+  " (in 'string', line 82, column 4 to column 156)",
   " (in 'string', line 88, column 6 to column 61)",
   " (in 'string', line 90, column 8 to line 92, column 46)",
   " (in 'string', line 89, column 19 to line 93, column 7)",
@@ -165,19 +164,19 @@ pert_dist_lpdf(const T0__& theta, const T1__& lb, const T2__& md, const T3__&
     local_scalar_t__ x4 = DUMMY_VAR__;
     local_scalar_t__ alpha = DUMMY_VAR__;
     local_scalar_t__ beta = DUMMY_VAR__;
-    current_statement__ = 84;
+    current_statement__ = 83;
     alpha = (1 + ((gama * (md - lb)) / (ub - lb)));
-    current_statement__ = 85;
+    current_statement__ = 84;
     beta = (1 + ((gama * (ub - md)) / (ub - lb)));
-    current_statement__ = 86;
+    current_statement__ = 85;
     x1 = ((alpha - 1) * stan::math::log((theta - lb)));
-    current_statement__ = 87;
+    current_statement__ = 86;
     x2 = ((beta - 1) * stan::math::log((ub - theta)));
-    current_statement__ = 88;
+    current_statement__ = 87;
     x3 = (((alpha + beta) - 1) * stan::math::log((ub - lb)));
-    current_statement__ = 89;
+    current_statement__ = 88;
     x4 = stan::math::lbeta(alpha, beta);
-    current_statement__ = 90;
+    current_statement__ = 89;
     return (((x1 + x2) - x3) - x4);
   } catch (const std::exception& e) {
     stan::lang::rethrow_located(e, locations_array__[current_statement__]);
@@ -227,15 +226,15 @@ public:
     try {
       int pos__ = std::numeric_limits<int>::min();
       pos__ = 1;
-      current_statement__ = 57;
+      current_statement__ = 56;
       context__.validate_dims("data initialization", "N", "int",
         std::vector<size_t>{});
       N = std::numeric_limits<int>::min();
-      current_statement__ = 57;
+      current_statement__ = 56;
       N = context__.vals_i("N")[(1 - 1)];
-      current_statement__ = 58;
+      current_statement__ = 57;
       stan::math::validate_non_negative_index("n", "N", N);
-      current_statement__ = 59;
+      current_statement__ = 58;
       context__.validate_dims("data initialization", "n", "double",
         std::vector<size_t>{static_cast<size_t>(N)});
       n_data__ = Eigen::Matrix<double,-1,1>::Constant(N,
@@ -243,7 +242,7 @@ public:
       new (&n) Eigen::Map<Eigen::Matrix<double,-1,1>>(n_data__.data(), N);
       {
         std::vector<local_scalar_t__> n_flat__;
-        current_statement__ = 59;
+        current_statement__ = 58;
         n_flat__ = context__.vals_r("n");
         pos__ = 1;
         for (int sym1__ = 1; sym1__ <= N; ++sym1__) {
@@ -252,9 +251,9 @@ public:
           pos__ = (pos__ + 1);
         }
       }
-      current_statement__ = 60;
+      current_statement__ = 59;
       stan::math::validate_non_negative_index("x", "N", N);
-      current_statement__ = 61;
+      current_statement__ = 60;
       context__.validate_dims("data initialization", "x", "double",
         std::vector<size_t>{static_cast<size_t>(N)});
       x_data__ = Eigen::Matrix<double,-1,1>::Constant(N,
@@ -262,7 +261,7 @@ public:
       new (&x) Eigen::Map<Eigen::Matrix<double,-1,1>>(x_data__.data(), N);
       {
         std::vector<local_scalar_t__> x_flat__;
-        current_statement__ = 61;
+        current_statement__ = 60;
         x_flat__ = context__.vals_r("x");
         pos__ = 1;
         for (int sym1__ = 1; sym1__ <= N; ++sym1__) {
@@ -271,9 +270,9 @@ public:
           pos__ = (pos__ + 1);
         }
       }
-      current_statement__ = 62;
+      current_statement__ = 61;
       stan::math::validate_non_negative_index("y", "N", N);
-      current_statement__ = 63;
+      current_statement__ = 62;
       context__.validate_dims("data initialization", "y", "double",
         std::vector<size_t>{static_cast<size_t>(N)});
       y_data__ = Eigen::Matrix<double,-1,1>::Constant(N,
@@ -281,7 +280,7 @@ public:
       new (&y) Eigen::Map<Eigen::Matrix<double,-1,1>>(y_data__.data(), N);
       {
         std::vector<local_scalar_t__> y_flat__;
-        current_statement__ = 63;
+        current_statement__ = 62;
         y_flat__ = context__.vals_r("y");
         pos__ = 1;
         for (int sym1__ = 1; sym1__ <= N; ++sym1__) {
@@ -290,13 +289,13 @@ public:
           pos__ = (pos__ + 1);
         }
       }
-      current_statement__ = 64;
+      current_statement__ = 63;
       context__.validate_dims("data initialization", "q", "double",
         std::vector<size_t>{});
       q = std::numeric_limits<double>::quiet_NaN();
-      current_statement__ = 64;
+      current_statement__ = 63;
       q = context__.vals_r("q")[(1 - 1)];
-      current_statement__ = 65;
+      current_statement__ = 64;
       context__.validate_dims("data initialization", "priormu", "double",
         std::vector<size_t>{static_cast<size_t>(4)});
       priormu_data__ = Eigen::Matrix<double,-1,1>::Constant(4,
@@ -305,7 +304,7 @@ public:
         Eigen::Map<Eigen::Matrix<double,-1,1>>(priormu_data__.data(), 4);
       {
         std::vector<local_scalar_t__> priormu_flat__;
-        current_statement__ = 65;
+        current_statement__ = 64;
         priormu_flat__ = context__.vals_r("priormu");
         pos__ = 1;
         for (int sym1__ = 1; sym1__ <= 4; ++sym1__) {
@@ -314,34 +313,34 @@ public:
           pos__ = (pos__ + 1);
         }
       }
-      current_statement__ = 66;
+      current_statement__ = 65;
       context__.validate_dims("data initialization", "priorlb", "double",
         std::vector<size_t>{static_cast<size_t>(2)});
       priorlb = std::vector<double>(2,
                   std::numeric_limits<double>::quiet_NaN());
-      current_statement__ = 66;
+      current_statement__ = 65;
       priorlb = context__.vals_r("priorlb");
-      current_statement__ = 67;
+      current_statement__ = 66;
       context__.validate_dims("data initialization", "priorub", "double",
         std::vector<size_t>{static_cast<size_t>(2)});
       priorub = std::vector<double>(2,
                   std::numeric_limits<double>::quiet_NaN());
-      current_statement__ = 67;
+      current_statement__ = 66;
       priorub = context__.vals_r("priorub");
-      current_statement__ = 68;
+      current_statement__ = 67;
       context__.validate_dims("data initialization", "priorgama", "double",
         std::vector<size_t>{static_cast<size_t>(2)});
       priorgama = std::vector<double>(2,
                     std::numeric_limits<double>::quiet_NaN());
-      current_statement__ = 68;
+      current_statement__ = 67;
       priorgama = context__.vals_r("priorgama");
-      current_statement__ = 69;
+      current_statement__ = 68;
       context__.validate_dims("data initialization", "eps", "double",
         std::vector<size_t>{});
       eps = std::numeric_limits<double>::quiet_NaN();
-      current_statement__ = 69;
+      current_statement__ = 68;
       eps = context__.vals_r("eps")[(1 - 1)];
-      current_statement__ = 70;
+      current_statement__ = 69;
       context__.validate_dims("data initialization", "priorSigma", "double",
         std::vector<size_t>{static_cast<size_t>(3), static_cast<size_t>(3)});
       priorSigma_data__ = Eigen::Matrix<double,-1,-1>::Constant(3, 3,
@@ -351,7 +350,7 @@ public:
         3);
       {
         std::vector<local_scalar_t__> priorSigma_flat__;
-        current_statement__ = 70;
+        current_statement__ = 69;
         priorSigma_flat__ = context__.vals_r("priorSigma");
         pos__ = 1;
         for (int sym1__ = 1; sym1__ <= 3; ++sym1__) {
@@ -363,42 +362,42 @@ public:
           }
         }
       }
-      current_statement__ = 70;
+      current_statement__ = 69;
       stan::math::check_cov_matrix(function__, "priorSigma", priorSigma);
-      current_statement__ = 71;
+      current_statement__ = 70;
       context__.validate_dims("data initialization", "truncd", "double",
         std::vector<size_t>{});
       truncd = std::numeric_limits<double>::quiet_NaN();
-      current_statement__ = 71;
+      current_statement__ = 70;
       truncd = context__.vals_r("truncd")[(1 - 1)];
-      current_statement__ = 72;
+      current_statement__ = 71;
       context__.validate_dims("data initialization", "is_bin", "int",
         std::vector<size_t>{});
       is_bin = std::numeric_limits<int>::min();
-      current_statement__ = 72;
+      current_statement__ = 71;
       is_bin = context__.vals_i("is_bin")[(1 - 1)];
-      current_statement__ = 72;
+      current_statement__ = 71;
       stan::math::check_greater_or_equal(function__, "is_bin", is_bin, 0);
-      current_statement__ = 72;
+      current_statement__ = 71;
       stan::math::check_less_or_equal(function__, "is_bin", is_bin, 1);
-      current_statement__ = 73;
+      current_statement__ = 72;
       context__.validate_dims("data initialization", "is_betabin", "int",
         std::vector<size_t>{});
       is_betabin = std::numeric_limits<int>::min();
-      current_statement__ = 73;
+      current_statement__ = 72;
       is_betabin = context__.vals_i("is_betabin")[(1 - 1)];
-      current_statement__ = 73;
+      current_statement__ = 72;
       stan::math::check_greater_or_equal(function__, "is_betabin",
         is_betabin, 0);
-      current_statement__ = 73;
+      current_statement__ = 72;
       stan::math::check_less_or_equal(function__, "is_betabin", is_betabin, 1);
-      current_statement__ = 74;
+      current_statement__ = 73;
       stan::math::validate_non_negative_index("rho", "is_betabin", is_betabin);
-      current_statement__ = 75;
+      current_statement__ = 74;
       stan::math::validate_non_negative_index("m", "N", N);
-      current_statement__ = 76;
+      current_statement__ = 75;
       stan::math::validate_non_negative_index("abet", "N", N);
-      current_statement__ = 77;
+      current_statement__ = 76;
       stan::math::validate_non_negative_index("bbet", "N", N);
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
@@ -448,7 +447,8 @@ public:
       auto par3 = in__.template read<local_scalar_t__>();
       current_statement__ = 4;
       auto rho =
-        in__.template read<std::vector<local_scalar_t__>>(is_betabin);
+        in__.template read_constrain_lub<std::vector<local_scalar_t__>,
+          jacobian__>(0, 1, lp__, is_betabin);
       local_scalar_t__ a = DUMMY_VAR__;
       local_scalar_t__ b = DUMMY_VAR__;
       local_scalar_t__ d = DUMMY_VAR__;
@@ -558,30 +558,23 @@ public:
                          stan::model::rvalue(priorgama, "priorgama",
                            stan::model::index_uni(2)), pstream__));
         current_statement__ = 45;
-        lp_accum__.add(stan::math::normal_lpdf<propto__>(par3,
-                         stan::model::rvalue(priormu, "priormu",
-                           stan::model::index_uni(3)),
-                         stan::model::rvalue(priorSigma, "priorSigma",
-                           stan::model::index_uni(3),
-                           stan::model::index_uni(3))));
-        current_statement__ = 46;
-        if (stan::math::logical_gt(par3, truncd)) {
-          current_statement__ = 46;
-          lp_accum__.add(stan::math::negative_infinity());
-        } else {
-          current_statement__ = 46;
-          lp_accum__.add(-(stan::math::normal_lcdf(truncd,
-                             stan::model::rvalue(priormu, "priormu",
-                               stan::model::index_uni(3)),
-                             stan::model::rvalue(priorSigma, "priorSigma",
-                               stan::model::index_uni(3),
-                               stan::model::index_uni(3)))));
-        }
-        current_statement__ = 56;
+        lp_accum__.add((stan::math::logical_gt(par3, truncd) ? stan::math::promote_scalar<
+                                                                 local_scalar_t__>(
+                                                                 stan::math::negative_infinity(
+                                                                   )) : (
+          stan::math::normal_lpdf<false>(par3,
+            stan::model::rvalue(priormu, "priormu", stan::model::index_uni(3)),
+            stan::model::rvalue(priorSigma, "priorSigma",
+              stan::model::index_uni(3), stan::model::index_uni(3))) -
+          stan::math::normal_lcdf(truncd,
+            stan::model::rvalue(priormu, "priormu", stan::model::index_uni(3)),
+            stan::model::rvalue(priorSigma, "priorSigma",
+              stan::model::index_uni(3), stan::model::index_uni(3))))));
+        current_statement__ = 55;
         if (stan::math::logical_eq(is_bin, 1)) {
-          current_statement__ = 54;
+          current_statement__ = 53;
           for (int i = 1; i <= N; ++i) {
-            current_statement__ = 52;
+            current_statement__ = 51;
             lp_accum__.add(((stan::math::binomial_coefficient_log(
                                stan::model::rvalue(n, "n",
                                  stan::model::index_uni(i)),
@@ -598,15 +591,15 @@ public:
                 eps)))));
           }
         } else {
-          current_statement__ = 47;
+          current_statement__ = 46;
           lp_accum__.add(pert_dist_lpdf<propto__>(
                            stan::model::rvalue(rho, "rho",
                              stan::model::index_uni(is_betabin)), 0.0,
                            stan::model::rvalue(priormu, "priormu",
                              stan::model::index_uni(4)), 1.0, 4.0, pstream__));
-          current_statement__ = 50;
+          current_statement__ = 49;
           for (int i = 1; i <= N; ++i) {
-            current_statement__ = 48;
+            current_statement__ = 47;
             lp_accum__.add(((((((stan::math::binomial_coefficient_log(
                                    stan::model::rvalue(n, "n",
                                      stan::model::index_uni(i)),
@@ -684,7 +677,8 @@ public:
       auto par3 = in__.template read<local_scalar_t__>();
       current_statement__ = 4;
       auto rho =
-        in__.template read<std::vector<local_scalar_t__>>(is_betabin);
+        in__.template read_constrain_lub<std::vector<local_scalar_t__>,
+          jacobian__>(0, 1, lp__, is_betabin);
       local_scalar_t__ a = DUMMY_VAR__;
       local_scalar_t__ b = DUMMY_VAR__;
       local_scalar_t__ d = DUMMY_VAR__;
@@ -794,30 +788,23 @@ public:
                          stan::model::rvalue(priorgama, "priorgama",
                            stan::model::index_uni(2)), pstream__));
         current_statement__ = 45;
-        lp_accum__.add(stan::math::normal_lpdf<propto__>(par3,
-                         stan::model::rvalue(priormu, "priormu",
-                           stan::model::index_uni(3)),
-                         stan::model::rvalue(priorSigma, "priorSigma",
-                           stan::model::index_uni(3),
-                           stan::model::index_uni(3))));
-        current_statement__ = 46;
-        if (stan::math::logical_gt(par3, truncd)) {
-          current_statement__ = 46;
-          lp_accum__.add(stan::math::negative_infinity());
-        } else {
-          current_statement__ = 46;
-          lp_accum__.add(-(stan::math::normal_lcdf(truncd,
-                             stan::model::rvalue(priormu, "priormu",
-                               stan::model::index_uni(3)),
-                             stan::model::rvalue(priorSigma, "priorSigma",
-                               stan::model::index_uni(3),
-                               stan::model::index_uni(3)))));
-        }
-        current_statement__ = 56;
+        lp_accum__.add((stan::math::logical_gt(par3, truncd) ? stan::math::promote_scalar<
+                                                                 local_scalar_t__>(
+                                                                 stan::math::negative_infinity(
+                                                                   )) : (
+          stan::math::normal_lpdf<false>(par3,
+            stan::model::rvalue(priormu, "priormu", stan::model::index_uni(3)),
+            stan::model::rvalue(priorSigma, "priorSigma",
+              stan::model::index_uni(3), stan::model::index_uni(3))) -
+          stan::math::normal_lcdf(truncd,
+            stan::model::rvalue(priormu, "priormu", stan::model::index_uni(3)),
+            stan::model::rvalue(priorSigma, "priorSigma",
+              stan::model::index_uni(3), stan::model::index_uni(3))))));
+        current_statement__ = 55;
         if (stan::math::logical_eq(is_bin, 1)) {
-          current_statement__ = 54;
+          current_statement__ = 53;
           for (int i = 1; i <= N; ++i) {
-            current_statement__ = 52;
+            current_statement__ = 51;
             lp_accum__.add(((stan::math::binomial_coefficient_log(
                                stan::model::rvalue(n, "n",
                                  stan::model::index_uni(i)),
@@ -834,15 +821,15 @@ public:
                 eps)))));
           }
         } else {
-          current_statement__ = 47;
+          current_statement__ = 46;
           lp_accum__.add(pert_dist_lpdf<propto__>(
                            stan::model::rvalue(rho, "rho",
                              stan::model::index_uni(is_betabin)), 0.0,
                            stan::model::rvalue(priormu, "priormu",
                              stan::model::index_uni(4)), 1.0, 4.0, pstream__));
-          current_statement__ = 50;
+          current_statement__ = 49;
           for (int i = 1; i <= N; ++i) {
-            current_statement__ = 48;
+            current_statement__ = 47;
             lp_accum__.add(((((((stan::math::binomial_coefficient_log(
                                    stan::model::rvalue(n, "n",
                                      stan::model::index_uni(i)),
@@ -931,7 +918,8 @@ public:
       auto par3 = in__.template read<local_scalar_t__>();
       current_statement__ = 4;
       auto rho =
-        in__.template read<std::vector<local_scalar_t__>>(is_betabin);
+        in__.template read_constrain_lub<std::vector<local_scalar_t__>,
+          jacobian__>(0, 1, lp__, is_betabin);
       double a = std::numeric_limits<double>::quiet_NaN();
       double b = std::numeric_limits<double>::quiet_NaN();
       double d = std::numeric_limits<double>::quiet_NaN();
@@ -1080,7 +1068,7 @@ public:
       stan::model::assign(rho,
         in__.read<std::vector<local_scalar_t__>>(is_betabin),
         "assigning variable rho");
-      out__.write(rho);
+      out__.write_free_lub(0, 1, rho);
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
     }
@@ -1126,7 +1114,7 @@ public:
         std::vector<local_scalar_t__>(is_betabin, DUMMY_VAR__);
       current_statement__ = 4;
       rho = context__.vals_r("rho");
-      out__.write(rho);
+      out__.write_free_lub(0, 1, rho);
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
     }

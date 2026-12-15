@@ -232,9 +232,9 @@ model {
 
   par3 ~ pert_dist(shape1[3], shape2[3], priorlb[3], priorub[3]);
 
-  par4 ~ normal(priormu[4], priorSigma[4, 4]) T[ , truncd];
+  target += (par4 > truncd) ? negative_infinity() : (normal_lpdf(par4 | priormu[4], priorSigma[4, 4]) - normal_lcdf(truncd | priormu[4], priorSigma[4, 4]));
 
-  par5 ~ normal(priormu[5], priorSigma[5, 5]);
+  target += normal_lpdf(par5 | priormu[5], priorSigma[5, 5]);
 
 
 

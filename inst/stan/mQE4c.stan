@@ -102,8 +102,8 @@ model{
   par1 ~ pert_dist(shape1[1], shape2[1], priorlb[1], priorub[1]);
   par2 ~ pert_dist(shape1[2], shape2[2], priorlb[2], priorub[2]);
   par3 ~ pert_dist(shape1[3], shape2[3], priorlb[3], priorub[3]);
-  par4 ~ normal(priormuQ[4],priorSigmaQ[4,4])T[,truncdQ];
-  par5 ~ normal(priormuQ[5],priorSigmaQ[5,5]);
+  target += (par4 > truncdQ) ? negative_infinity() : (normal_lpdf(par4 | priormuQ[4],priorSigmaQ[4,4]) - normal_lcdf(truncdQ | priormuQ[4],priorSigmaQ[4,4]));
+  target += normal_lpdf(par5 | priormuQ[5],priorSigmaQ[5,5]);
   par6 ~ pert_dist(shape1[6], shape2[6], priorlb[6], priorub[6]);
 
 

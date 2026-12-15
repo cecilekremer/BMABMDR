@@ -67,11 +67,11 @@ model{
 
   for(k in 2:N){
 
-    par[k] ~ uniform(-priorub[2], priorub[2]);
+    target += uniform_lpdf(par[k] | -priorub[2], priorub[2]);
 
   }
 
-  par[N+1] ~ normal(priormu[N+1],priorSigma[(N+1),(N+1)]);
+  target += normal_lpdf(par[N+1] | priormu[N+1],priorSigma[(N+1),(N+1)]);
   par[N+2] ~ pert_dist(0, 0.5, 1, 0.0001);
 
   if(data_type == 1 || data_type == 3){

@@ -192,11 +192,11 @@ model {
 
   par3 ~ pert_dist(shape1[3], shape2[3], priorlb[3], priorub[3]);
 
-  par4 ~ normal(priormuQ[4], priorSigmaQ[4, 4]) T[ , truncdQ];
+  target += (par4 > truncdQ) ? negative_infinity() : (normal_lpdf(par4 | priormuQ[4], priorSigmaQ[4, 4]) - normal_lcdf(truncdQ | priormuQ[4], priorSigmaQ[4, 4]));
 
   //1/exp(d) ~ exponential(1);
 
-  par5 ~ normal(priormuQ[5], priorSigmaQ[5, 5]);
+  target += normal_lpdf(par5 | priormuQ[5], priorSigmaQ[5, 5]);
 
 
 

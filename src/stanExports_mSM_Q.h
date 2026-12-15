@@ -68,9 +68,9 @@ static constexpr std::array<const char*, 110> locations_array__ =
   " (in 'string', line 68, column 24 to line 77, column 9)",
   " (in 'string', line 68, column 8 to line 82, column 9)",
   " (in 'string', line 85, column 2 to column 65)",
-  " (in 'string', line 91, column 6 to column 48)",
+  " (in 'string', line 91, column 6 to column 63)",
   " (in 'string', line 90, column 9 to line 93, column 5)",
-  " (in 'string', line 88, column 6 to column 38)",
+  " (in 'string', line 88, column 6 to column 53)",
   " (in 'string', line 87, column 27 to line 90, column 5)",
   " (in 'string', line 87, column 4 to line 93, column 5)",
   " (in 'string', line 86, column 19 to line 94, column 3)",
@@ -569,7 +569,7 @@ public:
           current_statement__ = 44;
           if (stan::math::logical_eq(force_monotone, 1)) {
             current_statement__ = 42;
-            lp_accum__.add(stan::math::uniform_lpdf<propto__>(
+            lp_accum__.add(stan::math::uniform_lpdf<false>(
                              stan::model::rvalue(par, "par",
                                stan::model::index_uni(k)),
                              static_cast<double>(0),
@@ -577,7 +577,7 @@ public:
                                stan::model::index_uni(2))));
           } else {
             current_statement__ = 40;
-            lp_accum__.add(stan::math::uniform_lpdf<propto__>(
+            lp_accum__.add(stan::math::uniform_lpdf<false>(
                              stan::model::rvalue(par, "par",
                                stan::model::index_uni(k)),
                              -(stan::model::rvalue(priorub, "priorub",
@@ -804,7 +804,7 @@ public:
           current_statement__ = 44;
           if (stan::math::logical_eq(force_monotone, 1)) {
             current_statement__ = 42;
-            lp_accum__.add(stan::math::uniform_lpdf<propto__>(
+            lp_accum__.add(stan::math::uniform_lpdf<false>(
                              stan::model::rvalue(par, "par",
                                stan::model::index_uni(k)),
                              static_cast<double>(0),
@@ -812,7 +812,7 @@ public:
                                stan::model::index_uni(2))));
           } else {
             current_statement__ = 40;
-            lp_accum__.add(stan::math::uniform_lpdf<propto__>(
+            lp_accum__.add(stan::math::uniform_lpdf<false>(
                              stan::model::rvalue(par, "par",
                                stan::model::index_uni(k)),
                              -(stan::model::rvalue(priorub, "priorub",

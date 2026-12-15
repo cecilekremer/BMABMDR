@@ -370,7 +370,7 @@ model {
 
   for (i in 1 : nlevels_sigma) {
 
-    par5[i] ~ normal(priormuQ[5, i], priorSigmaQ[5, 5]);
+    target += normal_lpdf(par5[i] | priormuQ[5, i], priorSigmaQ[5, 5]);
 
   }
 
@@ -380,7 +380,7 @@ model {
 
   for (i in 1 : nlevels_d) {
 
-    par4[i] ~ normal(priormuQ[4, i], priorSigmaQ[4, 4]) T[ , truncdQ];
+    target += (par4[i] > truncdQ) ? negative_infinity() : (normal_lpdf(par4[i] | priormuQ[4, i], priorSigmaQ[4, 4]) - normal_lcdf(truncdQ | priormuQ[4, i], priorSigmaQ[4, 4]));
 
   }
 

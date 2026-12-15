@@ -80,7 +80,7 @@ transformed parameters{
 model{
     par1 ~ pert_dist(priorlb[1], priormu[1], priorub[1], priorgama[1]); //prior for a
     par2 ~ pert_dist(priorlb[2], priormu[2], priorub[2], priorgama[2]); //prior for BMD
-    par3 ~ normal(priormu[3], priorSigma[3,3])T[,truncd]; //prior for d
+    target += (par3 > truncd) ? negative_infinity() : (normal_lpdf(par3 | priormu[3], priorSigma[3,3]) - normal_lcdf(truncd | priormu[3], priorSigma[3,3])); //prior for d
 
    if(is_bin==1) {
 
