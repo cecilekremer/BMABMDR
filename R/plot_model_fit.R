@@ -171,7 +171,7 @@ basic.plot <- function(x, model_name, increasing){
 
     }else{
       if(grepl('_LN',model_name)){
-        temp3 <- c(temp3, exp(DRM(par = model_pars[c(1,2,9,4)], (10^(log10(seq(ifelse(min(x$data$x) == 0, min(x$data$x[x$data$x != 0])/4, min(x$data$x)), maxDose, 0.01))))/maxDose, x$q, x$shift)))
+        temp3 <- c(temp3, exp(DRM(par = model_pars[c('par1','par2','par3','par4')], (10^(log10(seq(ifelse(min(x$data$x) == 0, min(x$data$x[x$data$x != 0])/4, min(x$data$x)), maxDose, 0.01))))/maxDose, x$q, x$shift)))
         dataTemp <- data.frame(x = log10(seq(ifelse(min(x$data$x) == 0, min(x$data$x[x$data$x != 0])/4, min(x$data$x)), maxDose, 0.01)), y = temp3)
         p <- ggplot() + geom_point(data = x$data, aes(x = x2, y = geom.y, colour = cov)) +
           geom_line(data = dataTemp, aes(x = x, y = y)) +
@@ -181,7 +181,7 @@ basic.plot <- function(x, model_name, increasing){
           #               size = 1, width = NA, linetype = 'dashed') +
           scale_x_continuous(trans = 'identity', labels = plot.labs, breaks = plot.breaks)
       }else{
-        temp3 <- c(temp3, DRM(par = model_pars[c(1,2,9,4)], (10^(log10(seq(ifelse(min(x$data$x) == 0, min(x$data$x[x$data$x != 0])/4, min(x$data$x)), maxDose, 0.01))))/maxDose, x$q, x$shift))
+        temp3 <- c(temp3, DRM(par = model_pars[c('par1','par2','par3','par4')], (10^(log10(seq(ifelse(min(x$data$x) == 0, min(x$data$x[x$data$x != 0])/4, min(x$data$x)), maxDose, 0.01))))/maxDose, x$q, x$shift))
         dataTemp <- data.frame(x = log10(seq(ifelse(min(x$data$x) == 0, min(x$data$x[x$data$x != 0])/4, min(x$data$x)), maxDose, 0.01)), y = temp3)
         p <- ggplot() + geom_point(data = x$data, aes(x = x2, y = y, colour = cov)) +
           geom_line(data = dataTemp, aes(x = x, y = y)) +
@@ -278,8 +278,8 @@ basic.plotQ <- function(x, model_name){
         scale_x_continuous(trans = 'identity', labels = plot.labs, breaks = plot.breaks)
 
     }else{
-      # lines(seq(0,1,0.01), DRM(par = model_pars[c(1,2,9,4)], seq(0,1,0.01), x$q), col = 1, lwd = 2)
-      temp3 <- c(temp3, DRM(par = model_pars[c(1,2,9,4)], (10^(log10(seq(ifelse(min(x$data$x) == 0, min(x$data$x[x$data$x != 0])/4, min(x$data$x)), maxDose, 0.01))))/maxDose, x$q))
+      # lines(seq(0,1,0.01), DRM(par = model_pars[c('par1','par2','par3')], seq(0,1,0.01), x$q), col = 1, lwd = 2)
+      temp3 <- c(temp3, DRM(par = model_pars[c('par1','par2','par3')], (10^(log10(seq(ifelse(min(x$data$x) == 0, min(x$data$x[x$data$x != 0])/4, min(x$data$x)), maxDose, 0.01))))/maxDose, x$q))
       dataTemp <- data.frame(x = log10(seq(ifelse(min(x$data$x) == 0, min(x$data$x[x$data$x != 0])/4, min(x$data$x)), maxDose, 0.01)), y = temp3)
       p <- ggplot() + geom_point(data = x$data, aes(x = x2, y = y/n, colour = cov)) +
         geom_line(data = dataTemp, aes(x = x, y = y)) +

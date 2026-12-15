@@ -6019,7 +6019,7 @@ full.laplace_MA_Cov = function(data, # the summary data
   if(exists('select_P4_LN')) { parP4_LN = select_P4_LN$best.submodel$par} else{parP4_LN = NULL}
   if(exists('select_L4_LN')) { parL4_LN = select_L4_LN$best.submodel$par} else{parL4_LN = NULL}
 
-  return(list(MA = maci,
+  ret_results <- list(MA = maci,
               weights = lpw,
               summary = model.weight,
               # best.submodels = best.sub.which,
@@ -6050,7 +6050,11 @@ full.laplace_MA_Cov = function(data, # the summary data
               parL4_LN = parL4_LN,
               shift = ifelse((!(all(prior.weights[9:16] == 0))), data_LNCOV_all$data$shift, 0),
               q = data_NCOV_all$data$q
-  ))
+  )
+
+  attr(ret_results, "class") <- c("BMADRCov", "LP")
+
+  return(ret_results)
 
 }
 
@@ -6871,7 +6875,7 @@ full.laplace_MA_Q_Cov = function(data, # the summary data
   if(exists('select_L4_Q')) { parL4_Q = select_L4_Q$best.submodel$par} else{parL4_Q = NULL}
 
 
-  return(list(MA = maci,
+  ret_results <- list(MA = maci,
               weights = lpw,
               # best.submodels = best.sub.which,
               # data = data.frame(x = data_all$data$x,
@@ -6892,6 +6896,10 @@ full.laplace_MA_Q_Cov = function(data, # the summary data
               parP4_Q = parP4_Q,
               parL4_Q = parL4_Q,
               q = data_all$data$q
-  ))
+  )
+
+  attr(ret_results, "class") <- c("BMADRCov", "LP")
+
+  return(ret_results)
 
 }

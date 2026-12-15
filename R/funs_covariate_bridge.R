@@ -717,6 +717,8 @@ sampling_MA_Cov = function(data,
 
   if(keep.fits) out$fits <- select
 
+  attr(out, "class") <- c("BMADRCov", "BS")
+
   return(out)
 }
 
@@ -1115,6 +1117,8 @@ sampling_MA_Q_Cov = function(data,
                 weight_type = 'BS'))
 
   if(keep.fits) out$fits <- select
+
+  attr(out, "class") <- c("BMADRCov", "BS")
 
   return(out)
 }

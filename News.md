@@ -4,6 +4,15 @@ Whenever changes are expected to influence modeling results, this is explicitly 
 
 ## BMABMDR 0.2.5
 
+* the output of a covariate analysis (full.laplace_MA_Cov, full.laplace_MA_Q_Cov, sampling_MA_Cov,
+  sampling_MA_Q_Cov) now has class BMADRCov, with its own print(), summary() and plot() methods. plot()
+  returns the BMD credible intervals and model weights per covariate level, the model fit (via basic.plot() /
+  basic.plotQ()) and the model-averaged dose-response curve per covariate level.
+
+* fixed basic.plotQ() for the submodel without covariate effect ('none'): the parameters were selected by
+  position (as for the continuous models), so the d parameter was taken from a fitted mean instead of par3
+  and the plotted curve was wrong. Both basic.plot() and basic.plotQ() now select the parameters by name.
+
 * model-averaged BMD draws are no longer truncated at maxDose^2 (a bound from before extended.value was introduced,
   which depended on the dose units). Instead, draws above the upper bound of the BMD prior (possible with the
   Laplace approximation) are set to that bound, before BMDL/BMD/BMDU are computed; p.msg then reports the
